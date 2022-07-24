@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Beli Pulsa</string>
+    <string name="title_activity_main">MainActivity</string>
+    <string name="title_home">Home</string>
+
+    <string name="title_rate">Informasi Rate</string>
+    <string name="title_contact">Kontak Kami</string>
+    <string name="warning">Berbagai pilihan cara untuk berkomunikasi didukung dengan CS kami yang selalu online. Hubungi kami sekarang juga.</string>
+    <string name="labelIsiForm">Mohon Isi Form dibawah ini.</string>
+    <string name="label_nominal">Nominal Pulsa</string>
+    <string name="label_no_pengirim">No Pengirim Pulsa</string>
+    <string name="label_no_rekening">No Rekening</string>
+    <string name="label_atas_nama">Atas Nama</string>
+</resources>
