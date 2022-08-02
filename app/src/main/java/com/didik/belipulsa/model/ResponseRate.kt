@@ -1,0 +1,18 @@
+package com.didik.belipulsa.model
+
+data class ResponseRate(
+    val api_message: String?,
+    val api_status: Int?,
+    val `data`: List<Data?>?
+) {
+    data class Data(
+        val icon_provider: String?,
+        val id: String?,
+        val nominal_one: String?,
+        val nominal_three: String?,
+        val nominal_two: String?,
+        val rate_one: String?,
+        val rate_three: String?,
+        val rate_two: String?
+    )
+}

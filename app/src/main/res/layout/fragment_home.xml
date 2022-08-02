@@ -17,11 +17,11 @@
         app:cardCornerRadius="25dp"
         app:cardElevation="7dp">
 
-        <androidx.viewpager.widget.ViewPager
-            android:elevation="@dimen/_7sdp"
-            android:id="@+id/vp_slider"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/Rv_slider"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/_100sdp" />
+            android:layout_height="@dimen/_100sdp"
+            android:elevation="@dimen/_7sdp" />
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView
@@ -35,20 +35,25 @@
         app:cardElevation="7dp">
 
         <LinearLayout
-            android:layout_margin="@dimen/_10sdp"
             android:layout_width="match_parent"
-            android:orientation="vertical"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/_10sdp"
+            android:orientation="vertical">
+
             <TextView
+                android:id="@+id/TvStatusKerja"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textStyle="italic|bold"
-                android:textColor="@android:color/holo_green_dark"
-                android:text="Online"/>
+                android:text="Offline"
+                android:textStyle="italic|bold" />
+
             <TextView
+                android:id="@+id/TvJamKerja"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Jam Kerja : 08.00 - 22.00 WIB"/>
+                android:text="Jam Kerja : 08.00 - 22.00 WIB"
+                android:textColor="@color/black"
+                android:textStyle="bold" />
 
         </LinearLayout>
 
@@ -72,24 +77,26 @@
             android:orientation="vertical">
 
             <TextView
-                android:textStyle="italic"
-                android:textAlignment="center"
-                android:textColor="@android:color/holo_red_light"
+                android:id="@+id/TvWarning"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Tidak Menerima pulsa hasil pencurian, judi, Vcs dan sumber ilegal lainnya."/>
+                android:text="Tidak Menerima pulsa hasil pencurian, judi, Vcs dan sumber ilegal lainnya."
+                android:textAlignment="center"
+                android:textColor="@android:color/holo_red_light"
+                android:textStyle="italic" />
         </LinearLayout>
 
     </com.google.android.material.card.MaterialCardView>
 
 
-
     <androidx.recyclerview.widget.RecyclerView
-        android:layout_margin="@dimen/_13sdp"
+        android:id="@+id/RvMenuHome"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/RvMenuHome"/>
-
+        android:layout_marginRight="@dimen/_10sdp"
+        android:layout_marginLeft="@dimen/_10sdp"
+        android:layout_marginTop="@dimen/_5sdp"
+        android:layout_marginBottom="@dimen/_50sdp" />
 
 
     <TextView
@@ -101,13 +108,13 @@
         android:layout_marginEnd="8dp"
         android:textAlignment="center"
         android:textSize="20sp"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
-        android:visibility="gone"
         android:id="@+id/text_home"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -116,6 +123,7 @@
         android:layout_marginEnd="8dp"
         android:textAlignment="center"
         android:textSize="20sp"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

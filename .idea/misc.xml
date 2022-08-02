@@ -4,13 +4,20 @@
     <option name="filePathToZoomLevelMap">
       <map>
         <entry key="app/src/main/res/drawable-v24/ic_baseline_mark_email_read_24.xml" value="0.1285" />
+        <entry key="app/src/main/res/drawable/custome_progressbar.xml" value="0.1285" />
+        <entry key="app/src/main/res/drawable/ic_baseline_wifi_off_24.xml" value="0.1285" />
         <entry key="app/src/main/res/layout/activity_from_transaksi.xml" value="0.17864583333333334" />
         <entry key="app/src/main/res/layout/activity_main.xml" value="0.19270833333333334" />
         <entry key="app/src/main/res/layout/activity_splash.xml" value="0.17864583333333334" />
+        <entry key="app/src/main/res/layout/activity_web_view.xml" value="0.19270833333333334" />
+        <entry key="app/src/main/res/layout/activity_webview.xml" value="0.19270833333333334" />
         <entry key="app/src/main/res/layout/fragment_dashboard.xml" value="0.19270833333333334" />
         <entry key="app/src/main/res/layout/fragment_home.xml" value="0.19270833333333334" />
         <entry key="app/src/main/res/layout/fragment_notifications.xml" value="0.19270833333333334" />
         <entry key="app/src/main/res/layout/item_slider.xml" value="0.19270833333333334" />
+        <entry key="app/src/main/res/layout/layout_item_contac.xml" value="0.19270833333333334" />
+        <entry key="app/src/main/res/layout/layout_item_menu.xml" value="0.25" />
+        <entry key="app/src/main/res/layout/layout_item_rate.xml" value="0.19270833333333334" />
         <entry key="app/src/main/res/menu/bottom_nav_menu.xml" value="0.19270833333333334" />
         <entry key="app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" value="0.1285" />
       </map>

@@ -1,4 +1,4 @@
-package com.didik.belipulsa.ui.dashboard
+package com.didik.belipulsa.ui.rate
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

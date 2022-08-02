@@ -9,4 +9,8 @@
     <color name="white">#FFFFFFFF</color>
     <color name="colorPrimary">#3ea3db</color>
     <color name="colorPrimaryDark">#658392</color>
+    <color name="green">#56E308</color>
+    <color name="red">#F3062B</color>
+
+
 </resources>

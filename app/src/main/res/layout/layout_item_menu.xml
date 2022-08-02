@@ -1,35 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_margin="@dimen/_5sdp"
     app:cardCornerRadius="10dp"
-    android:layout_marginStart="8dp"
-    android:layout_marginEnd="8dp"
-    android:layout_marginBottom="13dp"
-    android:layout_marginTop="3dp"
     app:cardElevation="7dp">
-    <LinearLayout
+
+    <RelativeLayout
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="5dp">
-        <ImageView
+        android:layout_height="wrap_content">
+
+        <com.androidnetworking.widget.ANImageView
             android:id="@+id/iconMenu"
+            android:layout_width="@dimen/_100sdp"
+            android:layout_height="@dimen/_100sdp"
+            android:layout_gravity="center" />
+
+        <TextView
+            android:id="@+id/TvClose"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:adjustViewBounds="true"
-            android:scaleType="fitCenter"
-            android:maxHeight="150dp"
-            android:padding="10dp"/>
+            android:layout_centerInParent="true"
+            android:background="#C9BA1919"
+            android:text=" C L O S E "
+            android:textColor="@android:color/white"
+            android:textSize="@dimen/_12sdp"
+            android:visibility="gone" />
+
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Nama Menu"
+
             android:id="@+id/namaMenu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/iconMenu"
+            android:text="Nama Menu"
             android:textAlignment="center"
-            android:textSize="12sp"/>
-    </LinearLayout>
+            android:textSize="@dimen/_12sdp"
+            android:visibility="gone" />
+
+
+    </RelativeLayout>
 
 
 </com.google.android.material.card.MaterialCardView>

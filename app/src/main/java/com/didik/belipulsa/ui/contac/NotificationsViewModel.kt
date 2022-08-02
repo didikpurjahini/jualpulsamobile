@@ -1,4 +1,4 @@
-package com.didik.belipulsa.ui.notifications
+package com.didik.belipulsa.ui.contac
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

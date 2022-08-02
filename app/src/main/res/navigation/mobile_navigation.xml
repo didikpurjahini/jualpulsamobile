@@ -13,13 +13,13 @@
 
     <fragment
         android:id="@+id/navigation_dashboard"
-        android:name="com.didik.belipulsa.ui.dashboard.DashboardFragment"
+        android:name="com.didik.belipulsa.ui.rate.DashboardFragment"
         android:label="@string/title_rate"
         tools:layout="@layout/fragment_dashboard" />
 
     <fragment
         android:id="@+id/navigation_notifications"
-        android:name="com.didik.belipulsa.ui.notifications.NotificationsFragment"
+        android:name="com.didik.belipulsa.ui.contac.NotificationsFragment"
         android:label="@string/title_contact"
         tools:layout="@layout/fragment_notifications" />
 </navigation>

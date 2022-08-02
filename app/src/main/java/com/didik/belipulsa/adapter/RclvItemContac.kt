@@ -1,25 +1,27 @@
 package com.didik.belipulsa.adapter
 
 import android.content.Context
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.didik.belipulsa.R
-
-import com.didik.belipulsa.model.Contac
+import com.didik.belipulsa.WebviewActivity
+import com.didik.belipulsa.model.ResponseContac
 import kotlinx.android.synthetic.main.layout_item_contac.view.*
 
 
 /*Adapter recycler view untuk menu dashboard*/
-class RclvItemContac(val context: Context, var listItemMenu: MutableList<Contac>) :
+class RclvItemContac(val context: Context, var listItemMenu: List<ResponseContac.Data?>?) :
     RecyclerView.Adapter<RclvItemContac.ViewHolder>() {
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        fun onBind(contac: Contac, context: Context) {
-            itemView.imgFotoOperator.setImageDrawable(context.getDrawable(contac.icon!!))
-            itemView.tvTipe.text = contac.tipe
-            itemView.tvNama.text = contac.nama
+        fun onBind(contac: ResponseContac.Data, context: Context) {
+            itemView.imgFotoOperator.setImageUrl(contac.icon_contact)
+            itemView.tvTipe.text = contac.subject_contact
+            itemView.tvNama.text = contac.detail_contact
+
 
         }
     }
@@ -34,40 +36,19 @@ class RclvItemContac(val context: Context, var listItemMenu: MutableList<Contac>
         )
     }
 
-    override fun getItemCount(): Int = listItemMenu.size
+    override fun getItemCount(): Int = listItemMenu!!.size
 
     override fun onBindViewHolder(holder: RclvItemContac.ViewHolder, position: Int) {
-        val item = listItemMenu[position]
-        holder.onBind(item, context)
-        holder.itemView.setOnClickListener {
-//            when(item.nama){
-//                "Penjualan" ->{
-//                    context.startActivity(Intent(context,MenuPembelianActivity::class.java))
-//                }
-//                "Keranjang"  ->{
-//                    context.startActivity(Intent(context,MenuKeranjangActivity::class.java))
-//                }
-//                "Kategori"  ->{
-//                    context.startActivity(Intent(context,MenuTambahKategoriActivity::class.java))
-//                }
-//                "Produk"  ->{
-//                    context.startActivity(Intent(context,MenuTambahProdukActivity::class.java))
-//                }
-//                "Pegawai"  ->{
-//                    context.startActivity(Intent(context,MenuTambahPegawaiActivity::class.java))
-//                }
-//                "Laporan" ->{
-//                    context.startActivity(Intent(context,LaporanActivity::class.java))
-//                }
-//                "Neraca" -> {
-//                    See.toast(context,context.getString(R.string.label_underdevelopment))
-//                }
-//                "TOPUP" -> {
-//                    See.toast(context,context.getString(R.string.label_underdevelopment))
-//                }
-//
-//            }
+        val item = listItemMenu?.get(position)
+        if (item != null) {
+            holder.onBind(item, context)
+            holder.itemView.setOnClickListener {
+                val intent = Intent(context, WebviewActivity::class.java)
+                intent.putExtra("url", item.detail_contact)
+                context.startActivity(intent)
+            }
         }
+
     }
 
 }
