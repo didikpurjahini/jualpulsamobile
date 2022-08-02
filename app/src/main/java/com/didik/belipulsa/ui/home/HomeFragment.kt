@@ -132,7 +132,7 @@ class HomeFragment : Fragment() {
                                         binding.TvStatusKerja.setTextColor(Color.parseColor("#F3062B"))
                                     }
                                     binding.TvWarning.setText(it.warning)
-                                    binding.TvJamKerja.setText("Jam Kerja : ${it.working_start} - ${it.working_close}")
+                                    binding.TvJamKerja.setText("Jam Kerja : ${it.working_start} - ${it.working_close} WIB")
                                 }
 
                             }

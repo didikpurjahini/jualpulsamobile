@@ -1,13 +1,16 @@
 package com.didik.belipulsa
 
 import android.os.Bundle
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import android.view.View
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.didik.belipulsa.databinding.ActivityMainBinding
+import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class MainActivity : AppCompatActivity() {
 
@@ -31,5 +34,22 @@ class MainActivity : AppCompatActivity() {
         )
         setupActionBarWithNavController(navController, appBarConfiguration)
         navView.setupWithNavController(navController)
+    }
+
+    override fun onBackPressed() {
+        val mBuilder = AlertDialog.Builder(this)
+        val mView = layoutInflater.inflate(R.layout.dialog_keluar, null)
+        mBuilder.setView(mView)
+        val btnClose = mView.findViewById<View>(R.id.btnClose) as TextView
+        val btnYa = mView.findViewById<View>(R.id.btnYa) as TextView
+        val alertDialog = mBuilder.create()
+        btnClose.setOnClickListener {
+            alertDialog.dismiss()
+        }
+        btnYa.setOnClickListener {
+//            super.onBackPressed()
+            finishAffinity()
+        }
+        alertDialog.show()
     }
 }

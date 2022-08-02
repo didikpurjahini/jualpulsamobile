@@ -8,7 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.didik.belipulsa.R
-import com.didik.belipulsa.WebviewActivity
+import com.didik.belipulsa.ViewUrl
 
 import com.didik.belipulsa.helper.Cons
 import com.didik.belipulsa.model.ResponseHome
@@ -25,7 +25,7 @@ class RclvBilboard(val context: Context, var listItemMenu: List<ResponseHome.Dat
 //            itemView.image.setDefaultImageResId(R.drawable.icon)
             itemView.image.setImageUrl(Cons.BASE_URL_IMAGE + dataBilboard.icon_bilboard)
             itemView.setOnClickListener {
-                val intent = Intent(context, WebviewActivity::class.java)
+                val intent = Intent(context, ViewUrl::class.java)
                 intent.putExtra("url", dataBilboard.link)
                 context.startActivity(intent)
             }

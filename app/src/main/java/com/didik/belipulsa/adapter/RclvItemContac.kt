@@ -7,7 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.didik.belipulsa.R
-import com.didik.belipulsa.WebviewActivity
+import com.didik.belipulsa.ViewUrl
 import com.didik.belipulsa.model.ResponseContac
 import kotlinx.android.synthetic.main.layout_item_contac.view.*
 
@@ -43,7 +43,7 @@ class RclvItemContac(val context: Context, var listItemMenu: List<ResponseContac
         if (item != null) {
             holder.onBind(item, context)
             holder.itemView.setOnClickListener {
-                val intent = Intent(context, WebviewActivity::class.java)
+                val intent = Intent(context, ViewUrl::class.java)
                 intent.putExtra("url", item.detail_contact)
                 context.startActivity(intent)
             }

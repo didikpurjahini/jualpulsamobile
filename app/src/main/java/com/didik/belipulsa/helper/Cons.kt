@@ -13,6 +13,7 @@ interface Cons {
         val NONACTIVE = "nonactive"
         val ONLINE = "online"
         val OFFLINE = "offline"
+        val SETUJU = "setuju"
 
 
         val API_MESSAGE = "api_message"
@@ -26,12 +27,7 @@ interface Cons {
         val TOKEN = "token"
         val NAMA_PROVIDER = "nama_provider"
 
-        val PREF_LOGIN = "login"
-        val TOKEN_USER = "token_user"
-        val PREF_NAME = TAG
-        val PRIVATE_MODE = 0
-        val Nohp = "user_nohp"
-        val ERROR_SERVER = "error server"
+
 
         val URLprofil_working= "$BASE_URL/profil_working"
         val URLgettoken= "$BASE_URL/get-token"

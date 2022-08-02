@@ -49,10 +49,6 @@ class DashboardFragment : Fragment() {
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
         val root: View = binding.root
 
-        val textView: TextView = binding.textDashboard
-        val RvRate : RecyclerView = binding.RvRate
-        val contexts : Context = binding.root.context
-
         progressDialog = ProgressDialog(binding.root.context)
         progressDialog!!.setTitle("Proses")
         progressDialog!!.setMessage("Mohon Menunggu...")
@@ -62,30 +58,6 @@ class DashboardFragment : Fragment() {
 
 
         loadRate()
-        var listMenu : MutableList<Rate>
-
-
-        var colSpan = 1
-        listMenu = mutableListOf(
-            Rate(1, R.drawable.telkomsel,"Rp.30.000,00-Rp.2.500.001,00","0.73","Rp.2.501.000,00-Unlimited", "0.75"),
-            Rate(2,R.drawable.axisxl,"Rp.30.000,00-Rp.2.500.001,00","0.75","Rp.2.501.000,00-Unlimited", "0.77"),
-            Rate(3,R.drawable.three,"Rp.30.000,00-Rp.2.500.001,00","0.80","Rp.2.501.000,00-Unlimited", "0.82"),
-            Rate(4,R.drawable.indosat,"Rp.30.000,00-Rp.2.500.001,00","0.75","Rp.2.501.000,00-Unlimited", "0.76")
-
-        )
-
-//        RvRate.apply {
-//            adapter = RclvRate(contexts,listMenu)
-//            layoutManager = GridLayoutManager(contexts, colSpan)
-//            setHasFixedSize(true)
-//        }
-
-
-
-
-        dashboardViewModel.text.observe(viewLifecycleOwner) {
-            textView.text = it
-        }
         return root
     }
 
