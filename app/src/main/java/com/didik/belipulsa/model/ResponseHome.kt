@@ -34,6 +34,7 @@ data class ResponseHome(
             val status_working: String?,
             val updated_at: String?,
             val warning: String?,
+            val versi : String?,
             val working_close: String?,
             val working_start: String?
         )

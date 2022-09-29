@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.ProgressDialog
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -31,6 +32,7 @@ import com.didik.belipulsa.model.Contac
 import com.didik.belipulsa.model.ResponseContac
 import com.google.gson.Gson
 import org.json.JSONObject
+import java.net.URLEncoder
 
 
 class NotificationsFragment : Fragment() {
@@ -119,7 +121,10 @@ class NotificationsFragment : Fragment() {
                             }
 
                         }
+                    } else {
+                        See.toast(binding.root.context, "Kontak Belum di tampilkan atau data Belum ada.")
                     }
+
                 }
 
                 override fun onError(anError: ANError?) {
@@ -131,7 +136,7 @@ class NotificationsFragment : Fragment() {
                             getToken(binding.root.context as Activity)
                         }
                     }
-
+                    See.toast(binding.root.context, "Mohon Cek internet anda!/ Hub Cs Beli Pulsa.")
                     See.log("onError hitHOme errorCode : ${anError?.errorCode}")
                     See.log("onError hitHOme errorBody : ${anError?.errorBody}")
                     See.log("onError hitHOme errorDetail : ${anError?.errorDetail}")
@@ -142,27 +147,26 @@ class NotificationsFragment : Fragment() {
     }
 
     fun sendMessage(message: String) {
-        var toNumber = "+62 89686590608" // contains spaces.
+        try{
+            val intent = Intent(Intent.ACTION_VIEW) // setting action
 
-        toNumber = toNumber.replace("+", "").replace(" ", "")
+            val url =
+                "https://api.whatsapp.com/send?phone=+6289686590608" + "&text=" + URLEncoder.encode(
+                    message,
+                    "UTF-8"
+                )
+            intent.data = Uri.parse(url)
 
-        val sendIntent = Intent("android.intent.action.MAIN")
-        sendIntent.putExtra("jid", "$toNumber@s.whatsapp.net")
-        sendIntent.putExtra(Intent.EXTRA_TEXT, message)
-        sendIntent.action = Intent.ACTION_SEND
-        sendIntent.setPackage("com.whatsapp")
-        sendIntent.type = "text/plain"
-//        Checking whether whatsapp is installed or not
-        if (contexts.packageManager.isAppInstalled("com.whatsapp")) {
-            startActivity(sendIntent)
-        }else{
+            startActivity(intent)
+        }catch (e :Exception) {
             Toast.makeText(
                 contexts,
-                "Silahkan Install/register Whatsapp dahulu.",
+                "Silahkan Install Whatsapp dahulu. / silahkan hub call center Beli Pulsa",
                 Toast.LENGTH_SHORT
             ).show()
-            return
+            See.log(e.message.toString())
         }
+
 
     }
 

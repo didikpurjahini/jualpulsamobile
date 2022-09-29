@@ -14,6 +14,7 @@ import com.didik.belipulsa.helper.getPreferencesUtil
 import com.didik.belipulsa.helper.savePreferencesUtil
 import com.didik.belipulsa.model.ResponseToken
 import com.google.gson.Gson
+import kotlinx.android.synthetic.main.activity_splash.*
 import org.json.JSONObject
 
 class SplashActivity : AppCompatActivity() {
@@ -25,6 +26,7 @@ class SplashActivity : AppCompatActivity() {
         AndroidNetworking.initialize(applicationContext)
         val token = getPreferencesUtil(this).getString(Cons.TOKEN, "")
         val setuju = getPreferencesUtil(this).getBoolean(Cons.SETUJU, false)
+        tvVersion.text = getString(R.string.app_name)+" Ver. "+BuildConfig.VERSION_NAME
         See.log("token $token")
 
         when {

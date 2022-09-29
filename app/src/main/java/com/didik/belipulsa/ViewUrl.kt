@@ -17,7 +17,7 @@ class ViewUrl : AppCompatActivity() {
         setContentView(R.layout.view_url)
         url = intent.getStringExtra("url").toString()
         webview.visibility = View.VISIBLE
-        webview.settings.setJavaScriptEnabled(true)
+        webview.settings.javaScriptEnabled = true
         requestForWebview()
 
         btn_try_again.setOnClickListener {

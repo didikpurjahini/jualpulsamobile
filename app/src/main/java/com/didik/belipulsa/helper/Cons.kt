@@ -6,8 +6,9 @@ interface Cons {
 
 
 
-        val BASE_URL = "https://belipulsa.bimar.xyz/public/api"
-        val BASE_URL_IMAGE = "https://belipulsa.bimar.xyz/public/"
+        val BASE_URL = "https://belipulsabeta.purja.web.id/public/api"
+        val BASE_URL_IMAGE = "https://belipulsabeta.purja.web.id/public/"
+
         val API_STATUS = "api_status"
         val ACTIVE = "active"
         val NONACTIVE = "nonactive"
@@ -35,6 +36,7 @@ interface Cons {
         val URLcontac_list= "$BASE_URL/contac_list"
         val URLpayment_list = "$BASE_URL/payment_list"
         val URLrate_list  = "$BASE_URL/rate_list"
+        val UrlTransaksi = "$BASE_URL/transaksi"
 
 
 

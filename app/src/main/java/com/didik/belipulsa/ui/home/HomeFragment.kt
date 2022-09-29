@@ -2,22 +2,27 @@ package com.didik.belipulsa.ui.home
 
 import android.app.Activity
 import android.app.ProgressDialog
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.androidnetworking.AndroidNetworking
 import com.androidnetworking.common.Priority
 import com.androidnetworking.error.ANError
 import com.androidnetworking.interfaces.JSONObjectRequestListener
+import com.didik.belipulsa.BuildConfig
 import com.didik.belipulsa.adapter.RclvBilboard
 import com.didik.belipulsa.adapter.RclvItemMenu
 import com.didik.belipulsa.databinding.FragmentHomeBinding
@@ -28,6 +33,7 @@ import com.didik.belipulsa.helper.getToken
 import com.didik.belipulsa.model.ResponseHome
 import com.google.gson.Gson
 import org.json.JSONObject
+import java.net.URLEncoder
 
 
 class HomeFragment : Fragment() {
@@ -39,7 +45,7 @@ class HomeFragment : Fragment() {
     // onDestroyView.
     private val binding get() = _binding!!
 
-    private var boolean :Boolean = false
+    private var boolean: Boolean = false
 
 
     override fun onCreateView(
@@ -89,6 +95,7 @@ class HomeFragment : Fragment() {
                     if (apiStatus.equals(Cons.INT_STATUS)) {
                         val data = Gson().fromJson(respon, ResponseHome::class.java).data
                         if (data != null) {
+
                             val adapterSlider = RclvBilboard(binding.root.context, data.bilboard)
                             binding.RvSlider.apply {
                                 adapter = adapterSlider
@@ -104,8 +111,8 @@ class HomeFragment : Fragment() {
                                 var count = 0
                                 var flag = true
                                 override fun run() {
-                                    if (count < adapterSlider.getItemCount() && boolean == false) {
-                                        if (count == adapterSlider.getItemCount() - 1) {
+                                    if (count < adapterSlider.itemCount && boolean == false) {
+                                        if (count == adapterSlider.itemCount - 1) {
                                             flag = false
                                         } else if (count == 0) {
                                             flag = true
@@ -125,14 +132,53 @@ class HomeFragment : Fragment() {
                             data.profil_working?.map {
                                 if (it != null) {
                                     if (it.status_working.equals(Cons.ONLINE)) {
-                                        binding.TvStatusKerja.setText(it.status_working)
+                                        binding.TvStatusKerja.text = it.status_working
                                         binding.TvStatusKerja.setTextColor(Color.parseColor("#56E308"))
                                     } else {
-                                        binding.TvStatusKerja.setText(it.status_working)
+                                        binding.TvStatusKerja.text = it.status_working
                                         binding.TvStatusKerja.setTextColor(Color.parseColor("#F3062B"))
                                     }
-                                    binding.TvWarning.setText(it.warning)
-                                    binding.TvJamKerja.setText("Jam Kerja : ${it.working_start} - ${it.working_close} WIB")
+                                    binding.TvWarning.text = it.warning
+                                    binding.TvJamKerja.text =
+                                        "Jam Kerja : ${it.working_start} - ${it.working_close} WIB"
+
+                                    var versi = BuildConfig.VERSION_CODE
+
+                                    if (versi < it.versi!!.toInt()){
+                                        val alertDialog = AlertDialog.Builder(binding.root.context)
+                                        alertDialog.setTitle("Warning")
+                                        alertDialog.setMessage("Mohon Update Aplikasi ")
+
+                                        alertDialog.setPositiveButton("Update") { dialog, which ->
+
+                                            try {
+                                                val intent = Intent(Intent.ACTION_VIEW) // setting action
+
+                                                val url =
+                                                    "https://play.google.com/store/apps/details?id=com.didik.belipulsa"
+                                                intent.data = Uri.parse(url)
+
+                                                startActivity(intent)
+                                            } catch (e: Exception) {
+                                                Toast.makeText(
+                                                    binding.root.context,
+                                                    "Silahkan Install Playstore terlebih dahulu",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                                See.log(e.message.toString())
+                                            }
+
+
+                                        }
+
+                                        alertDialog.setNegativeButton("Close") {dialog, which ->
+
+
+                                        }
+                                        alertDialog.show()
+                                    }
+
+
                                 }
 
                             }
@@ -154,13 +200,17 @@ class HomeFragment : Fragment() {
                 override fun onError(anError: ANError?) {
                     progressDialog?.dismiss()
                     val json = JSONObject(anError?.errorBody)
+                    See.log("Result HomeFragment : ${anError?.errorBody}")
                     val apiMessage = json.getString(Cons.API_MESSAGE)
                     if (apiMessage != null) {
                         if (apiMessage.equals(Cons.FORBIDDEN)) {
                             getToken(binding.root.context as Activity)
                         }
                     }
-
+                    See.toast(
+                        binding.root.context,
+                        "Mohon check Koneksi Internet anda / Hubungi Cs Beli Pulsa"
+                    )
                     See.log("onError hitHOme errorCode : ${anError?.errorCode}")
                     See.log("onError hitHOme errorBody : ${anError?.errorBody}")
                     See.log("onError hitHOme errorDetail : ${anError?.errorDetail}")

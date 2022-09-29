@@ -87,6 +87,8 @@ class DashboardFragment : Fragment() {
                             }
 
                         }
+                    } else {
+                        See.toast(binding.root.context, "Data Rate Belum di tampilkan")
                     }
                 }
 
@@ -99,7 +101,7 @@ class DashboardFragment : Fragment() {
                             getToken(binding.root.context as Activity)
                         }
                     }
-
+                    See.toast(binding.root.context, "Mohon Cek internet anda!/ Hub Cs Beli Pulsa.")
                     See.log("onError hitHOme errorCode : ${anError?.errorCode}")
                     See.log("onError hitHOme errorBody : ${anError?.errorBody}")
                     See.log("onError hitHOme errorDetail : ${anError?.errorDetail}")

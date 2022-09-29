@@ -11,9 +11,10 @@ android {
         applicationId "com.didik.belipulsa"
         minSdk 24
         targetSdk 32
-        versionCode 1
-        versionName "1.0"
+        versionCode 5
+        versionName "0.5"
 
+        archivesBaseName = "Beli pulsa Ver. " + versionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -42,7 +43,8 @@ dependencies {
     //sizeAuto
     implementation 'com.intuit.sdp:sdp-android:1.0.6'
     //Networking
-    implementation 'com.amitshekhar.android:android-networking:1.0.2'
+//    implementation 'com.amitshekhar.android:android-networking:1.0.2'
+    implementation 'com.github.amitshekhariitbhu.Fast-Android-Networking:android-networking:v1.0.2'
     //gson
     implementation 'com.google.code.gson:gson:2.8.7'
     //spinner

@@ -2,7 +2,11 @@ package com.didik.belipulsa
 
 import android.app.ProgressDialog
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -11,16 +15,32 @@ import com.androidnetworking.common.Priority
 import com.androidnetworking.error.ANError
 import com.androidnetworking.interfaces.JSONObjectRequestListener
 import com.didik.belipulsa.helper.*
-import com.didik.belipulsa.model.ResponseRateAndPayment
+import com.didik.belipulsa.model.ResponseRatePayAdmin
 import com.google.gson.Gson
 import kotlinx.android.synthetic.main.activity_from_transaksi.*
 import org.json.JSONObject
+import java.net.URLEncoder
 
 class FromTransaksi : AppCompatActivity() {
     lateinit var adapterSpinnerSatuan: ArrayAdapter<String>
     var progressDialog: ProgressDialog? = null
     var listSatuan = mutableListOf<String>()
     var id = ""
+
+    var no_admin = ""
+
+    var nominal_new_one_min = 0
+    var nominal_new_one_max = 0
+    var nominal_new_two_min = 0
+    var nominal_new_two_max = 0
+    var nominal_new_three_min = 0
+    var nominal_new_three_max = 0
+    var rate_new_one = 0
+    var rate_new_two = 0
+    var rate_new_three = 0
+
+    var rate = 0
+    var result_bagi = 0
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_from_transaksi)
@@ -49,6 +69,74 @@ class FromTransaksi : AppCompatActivity() {
 
         spnSatuan.adapter = adapterSpinnerSatuan
 
+        Etnominal.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+
+            }
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+
+                if (s.toString().isNullOrEmpty()) {
+
+                } else {
+                    when {
+                        s.toString().toInt() < nominal_new_one_min -> {
+                            ResultNominal.visibility = View.VISIBLE
+                            ResultNominal.text = "Untuk Transaksi nominal Minimal ${numberToCurrency(nominal_new_one_min)}"
+                        }
+                        s.toString().toInt() >= nominal_new_one_min && s.toString()
+                            .toInt() <= nominal_new_one_max -> {
+                            ResultNominal.visibility = View.VISIBLE
+                            val hasil = s.toString().toInt() * rate_new_one
+                             result_bagi = hasil / 100
+                              rate = rate_new_one
+                            ResultNominal.text =
+                                "Beli Pulsa Bayar ${numberToCurrency(result_bagi)}"
+                        }
+                        s.toString().toInt() >= nominal_new_two_min  && s.toString()
+                            .toInt() <= nominal_new_two_max -> {
+                            ResultNominal.visibility = View.VISIBLE
+                            val hasil = s.toString().toInt() * rate_new_two
+                            result_bagi = hasil / 100
+                            rate = rate_new_two
+                            ResultNominal.text =
+                                "Beli Pulsa Bayar ${numberToCurrency(result_bagi)}"
+                        }
+                         s.toString().toInt() >= nominal_new_three_min && s.toString()
+                            .toInt() <= nominal_new_three_max -> {
+                            ResultNominal.visibility = View.VISIBLE
+                             val hasil = s.toString().toInt() * rate_new_three
+                             result_bagi = hasil / 100
+                             rate= rate_new_three
+
+                             ResultNominal.text =
+                                 "Beli Pulsa Bayar ${numberToCurrency(result_bagi)}"
+                        }
+
+                        s.toString().toInt() > nominal_new_three_max -> {
+                            ResultNominal.visibility = View.VISIBLE
+                            val hasil = s.toString().toInt() * rate_new_three
+                            result_bagi = hasil / 100
+                            rate = rate_new_three
+
+
+
+                            ResultNominal.text =
+                                "Beli Pulsa Bayar ${numberToCurrency(result_bagi)}"
+                        }
+                    }
+
+                }
+
+            }
+
+
+            override fun afterTextChanged(s: Editable?) {
+
+            }
+
+        })
+
         btnSend.setOnClickListener {
 
 
@@ -57,7 +145,7 @@ class FromTransaksi : AppCompatActivity() {
 //                    See.toast(this, "Pilihan bank Belum dipilih")
 //                    return@setOnClickListener
 //                }
-                Etnominal.editText?.editableText.toString().isEmpty() -> {
+                Etnominal.text.toString().isEmpty() -> {
                     Etnominal.error = "Harus diisi"
                     return@setOnClickListener
                 }
@@ -73,17 +161,66 @@ class FromTransaksi : AppCompatActivity() {
                     EtAtasNama.error = "harus di isi"
                     return@setOnClickListener
                 }
+                Etnominal.text.toString().toInt() < nominal_new_one_min -> {
+                    Etnominal.error = "minimal transaksi $nominal_new_one_min"
+                    return@setOnClickListener
+                }
 
                 else -> {
                     var bank = spnSatuan.selectedItem as String
-                    sendMessage(
-                        "Nominal : ${Etnominal.editText?.editableText.toString()} \n" +
-                                "Provider : $menu \n" +
-                                "Nomor Pengirim : ${EtNoPengirim.editText?.editableText.toString()} \n" +
-                                "Bank : $bank \n" +
-                                "NoRek : ${EtnoRekening.editText?.editableText.toString()} \n" +
-                                "Atas Nama : ${EtAtasNama.editText?.editableText.toString()}"
-                    )
+                    progressDialog?.show()
+                    val token = getPreferencesUtil(this).getString(Cons.TOKEN, "")
+
+                    AndroidNetworking.post(Cons.UrlTransaksi)
+                        .addHeaders(Cons.AUTHORIZATION, token)
+                        .addBodyParameter("nohp","${EtNoPengirim.editText?.editableText.toString()}" )
+                        .addBodyParameter("nominal", "${Etnominal.text}")
+                        .addBodyParameter("rate", "$rate")
+                        .addBodyParameter("transfer","$result_bagi")
+                        .addBodyParameter("bank","$bank")
+                        .addBodyParameter("norekening","${EtnoRekening.editText?.editableText.toString()}")
+                        .addBodyParameter("atasnama","${EtAtasNama.editText?.editableText.toString()}")
+                        .addBodyParameter("noadmin",no_admin)
+                        .addBodyParameter("status","PENDING")
+                        .setPriority(Priority.HIGH)
+                        .build()
+                        .getAsJSONObject(object : JSONObjectRequestListener{
+                            override fun onResponse(response: JSONObject?) {
+                                progressDialog?.dismiss()
+                                val respon = response?.toString()
+                                See.log("response post trx : $respon")
+                                val json = JSONObject(respon)
+                                val apiStatus = json.getInt(Cons.API_STATUS)
+                                if (apiStatus.equals(Cons.INT_STATUS)) {
+                                    sendMessage(
+                                        "Nominal : ${Etnominal.text.toString()} \n" +
+                                                "Provider : $menu \n" +
+                                                "Nomor Pengirim : ${EtNoPengirim.editText?.editableText.toString()} \n" +
+                                                "Bank : $bank \n" +
+                                                "NoRek : ${EtnoRekening.editText?.editableText.toString()} \n" +
+                                                "Atas Nama : ${EtAtasNama.editText?.editableText.toString()}"
+                                    )
+                                }
+                            }
+
+                            override fun onError(anError: ANError?) {
+                                progressDialog?.dismiss()
+                                val json = JSONObject(anError?.errorBody)
+                                val apiMessage = json.getString(Cons.API_MESSAGE)
+                                if (apiMessage != null) {
+                                    if (apiMessage.equals(Cons.FORBIDDEN)) {
+                                        getToken(this@FromTransaksi)
+                                    }
+                                }
+
+                                See.log("onError fromTransaki errorCode : ${anError?.errorCode}")
+                                See.log("onError fromTransaksi errorBody : ${anError?.errorBody}")
+                                See.log("onError fromTransaksi errorDetail : ${anError?.errorDetail}")
+                            }
+
+                        })
+
+
                 }
 
             }
@@ -110,17 +247,33 @@ class FromTransaksi : AppCompatActivity() {
                     val json = JSONObject(respon)
                     val apiStatus = json.getInt(Cons.API_STATUS)
                     if (apiStatus.equals(Cons.INT_STATUS)) {
-                        val data = Gson().fromJson(respon, ResponseRateAndPayment::class.java).data
+                        val data = Gson().fromJson(respon, ResponseRatePayAdmin::class.java).data
+
                         if (data != null) {
+                            no_admin = data.no_admin.toString()
                             data.rate_id?.map {
                                 if (it != null) {
                                     imgFotoOperator.setImageUrl(Cons.BASE_URL_IMAGE + it.icon_provider)
-                                    tvNominalOne.text = "Rp. ${it.nominal_one}"
-                                    tvNominalTwo.text = "Rp. ${it.nominal_two}"
-                                    tvNominalThree.text = "Rp. " + it.nominal_three
-                                    tvRateOne.text = it.rate_one + "%"
-                                    tvRateTwo.text = it.rate_two + "%"
-                                    tvRateThree.text = it.rate_three + "%"
+                                    nominal_new_one_min = it.nominal_new_one_min!!
+                                    nominal_new_one_max = it.nominal_new_one_max!!
+                                    nominal_new_two_min = it.nominal_new_two_min!!
+                                    nominal_new_two_max = it.nominal_new_two_max!!
+                                    nominal_new_three_min = it.nominal_new_three_min!!
+                                    nominal_new_three_max = it.nominal_new_three_max!!
+                                    rate_new_one = it.rate_new_one!!
+                                    rate_new_two = it.rate_new_two!!
+                                    rate_new_three = it.rate_new_three!!
+
+                                    tvNominalOne.text =
+                                        "Rp. $nominal_new_one_min - $nominal_new_one_max"
+                                    tvNominalTwo.text =
+                                        "Rp. $nominal_new_two_min - $nominal_new_two_max"
+                                    tvNominalThree.text =
+                                        "Rp. $nominal_new_three_min - $nominal_new_three_max"
+                                    tvRateOne.text = "$rate_new_one %"
+                                    tvRateTwo.text = "$rate_new_two %"
+                                    tvRateThree.text = "$rate_new_three %"
+
                                 }
                             }
                             val dataPay = data.payment
@@ -160,26 +313,28 @@ class FromTransaksi : AppCompatActivity() {
     }
 
     fun sendMessage(message: String) {
-        var toNumber = "+62 89686590608" // contains spaces.
 
-        toNumber = toNumber.replace("+", "").replace(" ", "")
 
-        val sendIntent = Intent("android.intent.action.MAIN")
-        sendIntent.putExtra("jid", "$toNumber@s.whatsapp.net")
-        sendIntent.putExtra(Intent.EXTRA_TEXT, message)
-        sendIntent.action = Intent.ACTION_SEND
-        sendIntent.setPackage("com.whatsapp")
-        sendIntent.type = "text/plain"
-//        Checking whether whatsapp is installed or not
-        if (intent.resolveActivity(packageManager) == null) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW) // setting action
+
+            val url =
+                "https://api.whatsapp.com/send?phone=$no_admin" + "&text=" + URLEncoder.encode(
+                    message,
+                    "UTF-8"
+                )
+            intent.data = Uri.parse(url)
+
+            startActivity(intent)
+        } catch (e: Exception) {
             Toast.makeText(
                 this,
-                "Silahkan Install Whatsapp dahulu.",
+                "Silahkan Install Whatsapp dahulu. / silahkan hub call center Beli Pulsa",
                 Toast.LENGTH_SHORT
             ).show()
-            return
+            See.log(e.message.toString())
         }
-        startActivity(sendIntent)
+
 
     }
 
