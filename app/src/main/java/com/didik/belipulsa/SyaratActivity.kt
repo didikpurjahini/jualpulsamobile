@@ -5,19 +5,22 @@ import android.os.Build
 import android.os.Bundle
 import android.text.Html
 import androidx.appcompat.app.AppCompatActivity
+import com.didik.belipulsa.databinding.ActivitySyaratBinding
 import com.didik.belipulsa.helper.Cons
+import com.didik.belipulsa.helper.MyUtil
 import com.didik.belipulsa.helper.See
-import com.didik.belipulsa.helper.savePreferencesUtil
-import kotlinx.android.synthetic.main.activity_syarat.*
+
 
 class SyaratActivity : AppCompatActivity() {
+    lateinit var binding: ActivitySyaratBinding
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        binding = ActivitySyaratBinding.inflate(layoutInflater)
         supportActionBar?.hide()
-        setContentView(R.layout.activity_syarat)
+        setContentView(binding.root)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            TvSyarat.text = Html.fromHtml(
+            binding.TvSyarat.text = Html.fromHtml(
                 "<h1>Syarat &amp; Ketentuan Pengguna Aplikasi Beli Pulsa</h1>\n" +
                         "<p>&nbsp;</p>\n" +
                         "<p>Syarat &amp; ketentuan berikut ditetapkan untuk mengatur pemakaian aplikasi yang ditawarkan Beli Pulsa terkait penggunaan aplikasi Beli Pulsa. Pengguna disarankan untuk membaca dengan seksama karena dapat berdampak kepada hak dan kewajiban Pengguna di bawah hukum.</p>\n" +
@@ -60,7 +63,7 @@ class SyaratActivity : AppCompatActivity() {
                 Html.FROM_HTML_MODE_COMPACT
             )
         } else {
-            TvSyarat.text = Html.fromHtml(
+            binding.TvSyarat.text = Html.fromHtml(
                 "<H1>Syarat &amp; Ketentuan Pengguna Aplikasi Beli Pulsa</H1>\n" +
                         "<p>&nbsp;</p>\n" +
                         "<p>Syarat &amp; ketentuan berikut ditetapkan untuk mengatur pemakaian aplikasi yang ditawarkan Beli Pulsa terkait penggunaan aplikasi Beli Pulsa. Pengguna disarankan untuk membaca dengan seksama karena dapat berdampak kepada hak dan kewajiban Pengguna di bawah hukum.</p>\n" +
@@ -106,9 +109,9 @@ class SyaratActivity : AppCompatActivity() {
             )
         }
 
-        BtnKonfir.setOnClickListener {
-            if (CbKonfir.isChecked) {
-                savePreferencesUtil(this, Cons.SETUJU, true)
+        binding.BtnKonfir.setOnClickListener {
+            if (binding.CbKonfir.isChecked) {
+                MyUtil.savePreferencesUtil(this, Cons.SETUJU, true)
                 val intent = Intent(this, MainActivity::class.java)
                 startActivity(intent)
                 finish()

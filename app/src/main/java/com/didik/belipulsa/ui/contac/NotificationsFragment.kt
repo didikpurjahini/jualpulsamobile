@@ -1,6 +1,7 @@
 package com.didik.belipulsa.ui.contac
 
 import android.app.Activity
+import android.app.Dialog
 import android.app.ProgressDialog
 import android.content.Context
 import android.content.Intent
@@ -24,10 +25,8 @@ import com.didik.belipulsa.R
 import com.didik.belipulsa.adapter.RclvItemContac
 import com.didik.belipulsa.databinding.FragmentNotificationsBinding
 import com.didik.belipulsa.helper.Cons
+import com.didik.belipulsa.helper.MyUtil
 import com.didik.belipulsa.helper.See
-import com.didik.belipulsa.helper.See.Companion.isAppInstalled
-import com.didik.belipulsa.helper.getPreferencesUtil
-import com.didik.belipulsa.helper.getToken
 import com.didik.belipulsa.model.Contac
 import com.didik.belipulsa.model.ResponseContac
 import com.google.gson.Gson
@@ -37,11 +36,11 @@ import java.net.URLEncoder
 
 class NotificationsFragment : Fragment() {
     private var _binding: FragmentNotificationsBinding? = null
-    var progressDialog: ProgressDialog? = null
+    lateinit var progressDialog: Dialog
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
-    lateinit var   contexts: Context
+    lateinit var contexts: Context
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -56,14 +55,10 @@ class NotificationsFragment : Fragment() {
 
         val textView: TextView = binding.textNotifications
         val RvContac: RecyclerView = binding.RvContac
-         contexts = binding.root.context
-        val btncs : Button = binding.btncs
-        progressDialog = ProgressDialog(binding.root.context)
-        progressDialog!!.setTitle("Proses")
-        progressDialog!!.setMessage("Mohon Menunggu...")
-        progressDialog!!.setProgressStyle(ProgressDialog.STYLE_SPINNER)
-        progressDialog!!.setCancelable(false)
-        progressDialog!!.isIndeterminate = true
+        contexts = binding.root.context
+        val btncs: Button = binding.btncs
+        progressDialog = MyUtil.progressDialog(binding.root.context)
+
 
         loadContac()
 
@@ -96,10 +91,10 @@ class NotificationsFragment : Fragment() {
     }
 
     private fun loadContac() {
-        val token = getPreferencesUtil(binding.root.context).getString(Cons.TOKEN,"")
+        val token = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.TOKEN, "")
         progressDialog?.show()
         AndroidNetworking.post(Cons.URLcontac_list)
-            .addHeaders(Cons.AUTHORIZATION,token)
+            .addHeaders(Cons.AUTHORIZATION, token)
             .setPriority(Priority.HIGH)
             .build()
             .getAsJSONObject(object : JSONObjectRequestListener {
@@ -115,14 +110,17 @@ class NotificationsFragment : Fragment() {
 
                         } else {
                             binding.RvContac.apply {
-                                adapter = RclvItemContac(binding.root.context,data)
-                                layoutManager =  GridLayoutManager(binding.root.context, 1)
+                                adapter = RclvItemContac(binding.root.context, data)
+                                layoutManager = GridLayoutManager(binding.root.context, 1)
                                 setHasFixedSize(true)
                             }
 
                         }
                     } else {
-                        See.toast(binding.root.context, "Kontak Belum di tampilkan atau data Belum ada.")
+                        See.toast(
+                            binding.root.context,
+                            "Kontak Belum di tampilkan atau data Belum ada."
+                        )
                     }
 
                 }
@@ -133,7 +131,7 @@ class NotificationsFragment : Fragment() {
                     val apiMessage = json.getString(Cons.API_MESSAGE)
                     if (apiMessage != null) {
                         if (apiMessage.equals(Cons.FORBIDDEN)) {
-                            getToken(binding.root.context as Activity)
+                            MyUtil.getToken(binding.root.context as Activity)
                         }
                     }
                     See.toast(binding.root.context, "Mohon Cek internet anda!/ Hub Cs Beli Pulsa.")
@@ -147,7 +145,7 @@ class NotificationsFragment : Fragment() {
     }
 
     fun sendMessage(message: String) {
-        try{
+        try {
             val intent = Intent(Intent.ACTION_VIEW) // setting action
 
             val url =
@@ -158,7 +156,7 @@ class NotificationsFragment : Fragment() {
             intent.data = Uri.parse(url)
 
             startActivity(intent)
-        }catch (e :Exception) {
+        } catch (e: Exception) {
             Toast.makeText(
                 contexts,
                 "Silahkan Install Whatsapp dahulu. / silahkan hub call center Beli Pulsa",
@@ -169,8 +167,6 @@ class NotificationsFragment : Fragment() {
 
 
     }
-
-
 
 
     override fun onDestroyView() {

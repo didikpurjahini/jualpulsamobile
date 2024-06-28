@@ -12,6 +12,12 @@
         tools:layout="@layout/fragment_home" />
 
     <fragment
+        android:id="@+id/navigation_history"
+        android:name="com.didik.belipulsa.ui.history.HistoryNewFragment"
+        android:label="@string/title_history"
+        tools:layout="@layout/fragment_dashboard" />
+
+    <fragment
         android:id="@+id/navigation_dashboard"
         android:name="com.didik.belipulsa.ui.rate.DashboardFragment"
         android:label="@string/title_rate"

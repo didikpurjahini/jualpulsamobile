@@ -1,5 +1,6 @@
 package com.didik.belipulsa
 
+import android.app.Dialog
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -8,26 +9,32 @@ import com.androidnetworking.AndroidNetworking
 import com.androidnetworking.common.Priority
 import com.androidnetworking.error.ANError
 import com.androidnetworking.interfaces.JSONObjectRequestListener
+import com.didik.belipulsa.databinding.ActivitySplashBinding
 import com.didik.belipulsa.helper.Cons
+import com.didik.belipulsa.helper.MyUtil
 import com.didik.belipulsa.helper.See
-import com.didik.belipulsa.helper.getPreferencesUtil
-import com.didik.belipulsa.helper.savePreferencesUtil
 import com.didik.belipulsa.model.ResponseToken
 import com.google.gson.Gson
-import kotlinx.android.synthetic.main.activity_splash.*
 import org.json.JSONObject
 
+
 class SplashActivity : AppCompatActivity() {
+    lateinit var binding: ActivitySplashBinding
+    lateinit var dialog: Dialog
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        binding = ActivitySplashBinding.inflate(layoutInflater)
         supportActionBar?.hide()
-        setContentView(R.layout.activity_splash)
+        setContentView(binding.root)
         AndroidNetworking.initialize(applicationContext)
-        val token = getPreferencesUtil(this).getString(Cons.TOKEN, "")
-        val setuju = getPreferencesUtil(this).getBoolean(Cons.SETUJU, false)
-        tvVersion.text = getString(R.string.app_name)+" Ver. "+BuildConfig.VERSION_NAME
+        dialog = MyUtil.progressDialog(binding.root.context)
+        val token = MyUtil.getPreferencesUtil(this).getString(Cons.TOKEN, "")
+        val setuju = MyUtil.getPreferencesUtil(this).getBoolean(Cons.SETUJU, false)
+        binding.tvVersion.text = getString(R.string.app_name) + " Ver. " + BuildConfig.VERSION_NAME
         See.log("token $token")
+
+
 
         when {
             token.isNullOrEmpty() -> hitToken(setuju)
@@ -49,12 +56,14 @@ class SplashActivity : AppCompatActivity() {
     }
 
     private fun hitToken(setuju: Boolean) {
+        dialog.show()
         AndroidNetworking.post(Cons.URLgettoken)
             .addBodyParameter(Cons.PARAMSECRET, Cons.SECRET)
             .setPriority(Priority.HIGH)
             .build()
             .getAsJSONObject(object : JSONObjectRequestListener {
                 override fun onResponse(response: JSONObject?) {
+                    dialog.dismiss()
                     val respon = response?.toString()
                     See.Companion.log("Response HitToken $respon")
                     val json = JSONObject(respon)
@@ -66,7 +75,7 @@ class SplashActivity : AppCompatActivity() {
                             See.log("token : $tokens")
 
                             if (tokens != null) {
-                                savePreferencesUtil(this@SplashActivity, Cons.TOKEN, tokens)
+                                MyUtil.savePreferencesUtil(this@SplashActivity, Cons.TOKEN, tokens)
 
                                 when (setuju) {
                                     true -> loadMenu()
@@ -80,6 +89,11 @@ class SplashActivity : AppCompatActivity() {
                 }
 
                 override fun onError(anError: ANError?) {
+                    dialog.dismiss()
+                    if (anError != null) {
+                        See.toast(binding.root.context, anError.message.toString())
+                    }
+
                     See.log("onError errorCode : ${anError?.errorCode}")
                     See.log("onError errorBody : ${anError?.errorBody}")
                     See.log("onError errorDetail : ${anError?.errorDetail}")

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@android:color/transparent"
+    android:padding="@dimen/_20sdp"
+    android:layout_height="wrap_content">
+
+   <com.airbnb.lottie.LottieAnimationView
+       android:layout_height="@dimen/_100sdp"
+       android:layout_width="@dimen/_100sdp"
+       android:layout_centerInParent="true"
+       app:lottie_speed="1"
+       app:lottie_loop="true"
+       app:lottie_rawRes="@raw/loading"
+       app:lottie_autoPlay="true"/>
+</RelativeLayout>

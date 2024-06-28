@@ -2,13 +2,21 @@
     <string name="app_name">Beli pulsa</string>
     <string name="title_activity_main">MainActivity</string>
     <string name="title_home">Home</string>
-
+    <string name="title_history">History Transaksi</string>
     <string name="title_rate">Informasi Rate</string>
     <string name="title_contact">Kontak Kami</string>
     <string name="warning">Berbagai pilihan cara untuk berkomunikasi didukung dengan CS kami yang selalu online. Hubungi kami sekarang juga.</string>
     <string name="labelIsiForm">Mohon Isi Form dibawah ini.</string>
     <string name="label_nominal">Nominal Pulsa</string>
-    <string name="label_no_pengirim">No Pengirim Pulsa</string>
+    <string name="label_no_pengirim">No Pengirim Pulsa (08xxx)</string>
     <string name="label_no_rekening">No Rekening</string>
     <string name="label_atas_nama">Atas Nama</string>
+    <string name="via_admin">Trx Via Whatsapp Admin</string>
+    <string name="via_aplikasi">Trx Via Aplikasi</string>
+    <string name="opsi_trx">Pilihan Transaksi</string>
+    <string name="label_upload">Upload bukti transfer pulsa?</string>
+    <string name="pilih_file">Pilih file...</string>
+    <string name="label_sample">"Berupa screenshot SMS/Notifikasi diaplikasi "</string>
+    <string name="warning_transfer">"* Jika anda memilih trx via aplikasi proses akan lebih cepat. "</string>
+    <string name="warning_label">Peringatan</string>
 </resources>

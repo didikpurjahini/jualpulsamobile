@@ -1,37 +1,32 @@
 package com.didik.belipulsa.ui.rate
 
 import android.app.Activity
-import android.app.ProgressDialog
-import android.content.Context
+import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.androidnetworking.AndroidNetworking
 import com.androidnetworking.common.Priority
 import com.androidnetworking.error.ANError
 import com.androidnetworking.interfaces.JSONObjectRequestListener
-import com.didik.belipulsa.R
 import com.didik.belipulsa.adapter.RclvRate
 import com.didik.belipulsa.databinding.FragmentDashboardBinding
 import com.didik.belipulsa.helper.Cons
+import com.didik.belipulsa.helper.MyUtil
 import com.didik.belipulsa.helper.See
-import com.didik.belipulsa.helper.getPreferencesUtil
-import com.didik.belipulsa.helper.getToken
-import com.didik.belipulsa.model.Rate
 import com.didik.belipulsa.model.ResponseRate
 import com.google.gson.Gson
 import org.json.JSONObject
 
 class DashboardFragment : Fragment() {
     private var _binding: FragmentDashboardBinding? = null
-    var progressDialog: ProgressDialog? = null
+
+    //    var progressDialog: ProgressDialog? = null
+    lateinit var progressDialog: Dialog
 
     // This property is only valid between onCreateView and
     // onDestroyView.
@@ -49,12 +44,7 @@ class DashboardFragment : Fragment() {
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
         val root: View = binding.root
 
-        progressDialog = ProgressDialog(binding.root.context)
-        progressDialog!!.setTitle("Proses")
-        progressDialog!!.setMessage("Mohon Menunggu...")
-        progressDialog!!.setProgressStyle(ProgressDialog.STYLE_SPINNER)
-        progressDialog!!.setCancelable(false)
-        progressDialog!!.isIndeterminate = true
+        progressDialog = MyUtil.progressDialog(binding.root.context)
 
 
         loadRate()
@@ -62,16 +52,16 @@ class DashboardFragment : Fragment() {
     }
 
     private fun loadRate() {
-        val token = getPreferencesUtil(binding.root.context).getString(Cons.TOKEN,"")
+        val token = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.TOKEN, "")
         progressDialog?.show()
         AndroidNetworking.post(Cons.URLrate_list)
-            .addHeaders(Cons.AUTHORIZATION,token)
+            .addHeaders(Cons.AUTHORIZATION, token)
             .setPriority(Priority.HIGH)
             .build()
-            .getAsJSONObject(object : JSONObjectRequestListener{
+            .getAsJSONObject(object : JSONObjectRequestListener {
                 override fun onResponse(response: JSONObject?) {
                     progressDialog?.dismiss()
-                   val respon = response?.toString()
+                    val respon = response?.toString()
                     See.log("response rate : $respon")
                     val json = JSONObject(respon)
                     val apiStatus = json.getInt(Cons.API_STATUS)
@@ -80,9 +70,9 @@ class DashboardFragment : Fragment() {
                         if (data.isNullOrEmpty()) {
 
                         } else {
-                           binding.RvRate.apply {
-                                adapter = RclvRate(binding.root.context,data)
-                                layoutManager =  GridLayoutManager(binding.root.context, 1)
+                            binding.RvRate.apply {
+                                adapter = RclvRate(binding.root.context, data)
+                                layoutManager = GridLayoutManager(binding.root.context, 1)
                                 setHasFixedSize(true)
                             }
 
@@ -98,7 +88,7 @@ class DashboardFragment : Fragment() {
                     val apiMessage = json.getString(Cons.API_MESSAGE)
                     if (apiMessage != null) {
                         if (apiMessage.equals(Cons.FORBIDDEN)) {
-                            getToken(binding.root.context as Activity)
+                            MyUtil.getToken(binding.root.context as Activity)
                         }
                     }
                     See.toast(binding.root.context, "Mohon Cek internet anda!/ Hub Cs Beli Pulsa.")

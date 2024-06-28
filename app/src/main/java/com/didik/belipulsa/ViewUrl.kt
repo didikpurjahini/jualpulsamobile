@@ -7,24 +7,25 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
-import kotlinx.android.synthetic.main.view_url.*
+import com.didik.belipulsa.databinding.ViewUrlBinding
 
 class ViewUrl : AppCompatActivity() {
+    private lateinit var binding: ViewUrlBinding
     var url = ""
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.view_url)
+        binding = ViewUrlBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         url = intent.getStringExtra("url").toString()
-        webview.visibility = View.VISIBLE
-        webview.settings.javaScriptEnabled = true
+        binding.webview.visibility = View.VISIBLE
+        binding.webview.settings.javaScriptEnabled = true
         requestForWebview()
 
-        btn_try_again.setOnClickListener {
-            webview.visibility = View.GONE
-            progressBar.visibility = View.VISIBLE
-            layout_splash.visibility = View.VISIBLE
-            layout_no_internet.visibility = View.GONE
+        binding.btnTryAgain.setOnClickListener {
+            binding.webview.visibility = View.GONE
+            binding.progressBar.visibility = View.VISIBLE
+            binding.layoutSplash.visibility = View.VISIBLE
+            binding.layoutNoInternet.visibility = View.GONE
             requestForWebview()
         }
 
@@ -33,14 +34,14 @@ class ViewUrl : AppCompatActivity() {
 
     private fun requestForWebview() {
         if (isOnline(this)) {
-            webview.visibility = View.VISIBLE
-            layout_no_internet.visibility = View.GONE
-            webview.loadUrl(url)
+            binding.webview.visibility = View.VISIBLE
+            binding.layoutNoInternet.visibility = View.GONE
+            binding.webview.loadUrl(url)
         } else {
-            progressBar.visibility = View.GONE
-            webview.visibility = View.GONE
-            layout_splash.visibility = View.GONE
-            layout_no_internet.visibility = View.VISIBLE
+            binding.progressBar.visibility = View.GONE
+            binding.webview.visibility = View.GONE
+            binding.layoutSplash.visibility = View.GONE
+            binding.layoutNoInternet.visibility = View.VISIBLE
 
             return
         }

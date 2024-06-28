@@ -7,23 +7,21 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.didik.belipulsa.R
 import com.didik.belipulsa.ViewUrl
-
+import com.didik.belipulsa.databinding.ItemSliderBinding
 import com.didik.belipulsa.helper.Cons
 import com.didik.belipulsa.model.ResponseHome
-import kotlinx.android.synthetic.main.item_slider.view.*
 
 
 /*Adapter recycler view untuk menu dashboard*/
 class RclvBilboard(val context: Context, var listItemMenu: List<ResponseHome.Data.Bilboard?>?) :
     RecyclerView.Adapter<RclvBilboard.ViewHolder>() {
 
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    class ViewHolder(private val binding: ItemSliderBinding) : RecyclerView.ViewHolder(binding.root) {
         fun onBind(dataBilboard: ResponseHome.Data.Bilboard, context: Context) {
 
 //            itemView.image.setDefaultImageResId(R.drawable.icon)
-            itemView.image.setImageUrl(Cons.BASE_URL_IMAGE + dataBilboard.icon_bilboard)
+            binding.image.setImageUrl(Cons.BASE_URL_IMAGE + dataBilboard.icon_bilboard)
             itemView.setOnClickListener {
                 val intent = Intent(context, ViewUrl::class.java)
                 intent.putExtra("url", dataBilboard.link)
@@ -40,16 +38,15 @@ class RclvBilboard(val context: Context, var listItemMenu: List<ResponseHome.Dat
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
-    ): RclvBilboard.ViewHolder {
-        return ViewHolder(
-            LayoutInflater.from(parent.context)
-                .inflate(R.layout.item_slider, parent, false)
-        )
+    ): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val binding = ItemSliderBinding.inflate(inflater, parent, false)
+        return ViewHolder(binding)
     }
 
     override fun getItemCount(): Int = listItemMenu!!.size
 
-    override fun onBindViewHolder(holder: RclvBilboard.ViewHolder, position: Int) {
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = listItemMenu?.get(position)
         if (item != null) {
             holder.onBind(item, context)

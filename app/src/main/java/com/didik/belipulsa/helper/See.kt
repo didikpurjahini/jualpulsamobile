@@ -32,11 +32,14 @@ class See {
 
         fun log(message: String) {
 
-            try {
-                Log.d(Cons.TAG, message)
-            } catch (e: Exception) {
-                e.printStackTrace()
+            if (Cons.DEBUG) {
+                try {
+                    Log.d(Cons.TAG, message)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
+
 
         }
 

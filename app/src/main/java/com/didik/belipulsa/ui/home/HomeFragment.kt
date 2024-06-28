@@ -1,11 +1,10 @@
 package com.didik.belipulsa.ui.home
 
 import android.app.Activity
-import android.app.ProgressDialog
+import android.app.Dialog
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.view.LayoutInflater
@@ -22,22 +21,19 @@ import com.androidnetworking.AndroidNetworking
 import com.androidnetworking.common.Priority
 import com.androidnetworking.error.ANError
 import com.androidnetworking.interfaces.JSONObjectRequestListener
-import com.didik.belipulsa.BuildConfig
 import com.didik.belipulsa.adapter.RclvBilboard
 import com.didik.belipulsa.adapter.RclvItemMenu
 import com.didik.belipulsa.databinding.FragmentHomeBinding
 import com.didik.belipulsa.helper.Cons
+import com.didik.belipulsa.helper.MyUtil
 import com.didik.belipulsa.helper.See
-import com.didik.belipulsa.helper.getPreferencesUtil
-import com.didik.belipulsa.helper.getToken
 import com.didik.belipulsa.model.ResponseHome
 import com.google.gson.Gson
 import org.json.JSONObject
-import java.net.URLEncoder
 
 
 class HomeFragment : Fragment() {
-    var progressDialog: ProgressDialog? = null
+    lateinit var progressDialog: Dialog
 
     private var _binding: FragmentHomeBinding? = null
 
@@ -59,12 +55,8 @@ class HomeFragment : Fragment() {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         val root: View = binding.root
 
-        progressDialog = ProgressDialog(binding.root.context)
-        progressDialog!!.setTitle("Proses")
-        progressDialog!!.setMessage("Mohon Menunggu...")
-        progressDialog!!.setProgressStyle(ProgressDialog.STYLE_SPINNER)
-        progressDialog!!.setCancelable(false)
-        progressDialog!!.isIndeterminate = true
+        progressDialog = MyUtil.progressDialog(binding.root.context)
+
 
         loadHome()
 
@@ -78,7 +70,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun loadHome() {
-        var token = getPreferencesUtil(binding.root.context).getString(Cons.TOKEN, "")
+        var token = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.TOKEN, "")
         See.log("token $token")
         progressDialog?.show()
         AndroidNetworking.post(Cons.URLprofil_working)
@@ -142,9 +134,9 @@ class HomeFragment : Fragment() {
                                     binding.TvJamKerja.text =
                                         "Jam Kerja : ${it.working_start} - ${it.working_close} WIB"
 
-                                    var versi = BuildConfig.VERSION_CODE
+                                    var versi = com.didik.belipulsa.BuildConfig.VERSION_CODE
 
-                                    if (versi < it.versi!!.toInt()){
+                                    if (versi < it.versi!!.toInt()) {
                                         val alertDialog = AlertDialog.Builder(binding.root.context)
                                         alertDialog.setTitle("Warning")
                                         alertDialog.setMessage("Mohon Update Aplikasi ")
@@ -152,7 +144,8 @@ class HomeFragment : Fragment() {
                                         alertDialog.setPositiveButton("Update") { dialog, which ->
 
                                             try {
-                                                val intent = Intent(Intent.ACTION_VIEW) // setting action
+                                                val intent =
+                                                    Intent(Intent.ACTION_VIEW) // setting action
 
                                                 val url =
                                                     "https://play.google.com/store/apps/details?id=com.didik.belipulsa"
@@ -171,7 +164,7 @@ class HomeFragment : Fragment() {
 
                                         }
 
-                                        alertDialog.setNegativeButton("Close") {dialog, which ->
+                                        alertDialog.setNegativeButton("Close") { dialog, which ->
 
 
                                         }
@@ -204,7 +197,7 @@ class HomeFragment : Fragment() {
                     val apiMessage = json.getString(Cons.API_MESSAGE)
                     if (apiMessage != null) {
                         if (apiMessage.equals(Cons.FORBIDDEN)) {
-                            getToken(binding.root.context as Activity)
+                            MyUtil.getToken(binding.root.context as Activity)
                         }
                     }
                     See.toast(

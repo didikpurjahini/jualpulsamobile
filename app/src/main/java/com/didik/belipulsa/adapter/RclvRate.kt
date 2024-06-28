@@ -6,33 +6,33 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.didik.belipulsa.R
-import com.didik.belipulsa.helper.Cons
+import com.didik.belipulsa.databinding.ItemRateBinding
 import com.didik.belipulsa.model.ResponseRate
-import kotlinx.android.synthetic.main.layout_item_rate.view.*
+
 
 
 /*Adapter recycler view untuk menapilkan item user*/
 class RclvRate(val context: Context, var listUser: List<ResponseRate.Data?>?) :
     RecyclerView.Adapter<RclvRate.ViewHolder>() {
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    class ViewHolder(private val binding: ItemRateBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(rate: ResponseRate.Data, context: Context) {
 
-            itemView.tvNominalOne.text = "Rp. ${rate.nominal_one}"
-            itemView.tvNominalTwo.text = "Rp. ${rate.nominal_two}"
-            itemView.tvNominalThree.text = "Rp. "+rate.nominal_three
-            itemView.tvRateOne.text = rate.rate_one+"%"
-            itemView.tvRateTwo.text = rate.rate_two+"%"
-            itemView.tvRateThree.text = rate.rate_three+"%"
-            itemView.imgFotoOperator.setImageUrl(rate.icon_provider)
+            binding.tvNominalOne.text = "Rp. ${rate.nominal_one}"
+            binding.tvNominalTwo.text = "Rp. ${rate.nominal_two}"
+            binding.tvNominalThree.text = "Rp. "+rate.nominal_three
+            binding.tvRateOne.text = rate.rate_one+"%"
+            binding.tvRateTwo.text = rate.rate_two+"%"
+            binding.tvRateThree.text = rate.rate_three+"%"
+            binding.imgFotoOperator.setImageUrl(rate.icon_provider)
 
 
         }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        return ViewHolder(
-            LayoutInflater.from(parent.context).inflate(R.layout.layout_item_rate, parent, false)
-        )
+      val inflater = LayoutInflater.from(parent.context)
+        val binding = ItemRateBinding.inflate(inflater,parent,false)
+        return ViewHolder(binding)
     }
 
     override fun getItemCount(): Int = listUser?.size!!

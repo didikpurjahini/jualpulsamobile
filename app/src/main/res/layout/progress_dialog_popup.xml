@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/white"
+    android:layout_centerInParent="true"
+    android:layout_margin="@dimen/_5sdp"
+    android:layout_height="wrap_content">
+
+    <TextView
+        android:id="@+id/TvClose"
+        android:padding="@dimen/_5sdp"
+        android:drawablePadding="@dimen/_5sdp"
+        android:textSize="@dimen/_10sdp"
+        android:textStyle="bold"
+        android:gravity="center_vertical"
+        android:text="@string/warning_label"
+        android:textColor="@color/colorPrimary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:drawableLeft="@drawable/baseline_close_24"/>
+
+    <TextView
+        android:id="@+id/TvLabelPopUp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/TvClose"
+        android:layout_margin="@dimen/_5sdp"
+        android:textColor="@color/colorPrimary"
+        android:textStyle="bold"
+        android:gravity="center" />
+
+
+    <LinearLayout
+        android:layout_margin="@dimen/_5sdp"
+        android:layout_below="@id/TvLabelPopUp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="10">
+
+        <Button
+            android:id="@+id/BtnBatal"
+            android:layout_width="match_parent"
+            android:layout_weight="5"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/_5sdp"
+            android:textAllCaps="false"
+            android:text="Batalkan"/>
+        <Button
+            android:id="@+id/BtnYa"
+            android:textAllCaps="false"
+            android:layout_marginLeft="@dimen/_5sdp"
+            android:layout_width="match_parent"
+            android:layout_weight="5"
+            android:layout_height="wrap_content"
+            android:text="Ya"/>
+
+
+    </LinearLayout>
+
+
+</RelativeLayout>

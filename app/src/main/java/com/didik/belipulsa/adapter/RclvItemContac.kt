@@ -8,19 +8,21 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.didik.belipulsa.R
 import com.didik.belipulsa.ViewUrl
+import com.didik.belipulsa.databinding.ItemContacBinding
+import com.didik.belipulsa.databinding.ItemSliderBinding
 import com.didik.belipulsa.model.ResponseContac
-import kotlinx.android.synthetic.main.layout_item_contac.view.*
+
 
 
 /*Adapter recycler view untuk menu dashboard*/
 class RclvItemContac(val context: Context, var listItemMenu: List<ResponseContac.Data?>?) :
     RecyclerView.Adapter<RclvItemContac.ViewHolder>() {
 
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    class ViewHolder(private val binding: ItemContacBinding) : RecyclerView.ViewHolder(binding.root) {
         fun onBind(contac: ResponseContac.Data, context: Context) {
-            itemView.imgFotoOperator.setImageUrl(contac.icon_contact)
-            itemView.tvTipe.text = contac.subject_contact
-            itemView.tvNama.text = contac.detail_contact
+            binding.imgFotoOperator.setImageUrl(contac.icon_contact)
+            binding.tvTipe.text = contac.subject_contact
+            binding.tvNama.text = contac.detail_contact
 
 
         }
@@ -29,16 +31,20 @@ class RclvItemContac(val context: Context, var listItemMenu: List<ResponseContac
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
-    ): RclvItemContac.ViewHolder {
-        return ViewHolder(
-            LayoutInflater.from(parent.context)
-                .inflate(R.layout.layout_item_contac, parent, false)
-        )
+    ): ViewHolder {
+//        return ViewHolder(
+//            LayoutInflater.from(parent.context)
+//                .inflate(R.layout.layout_item_contac, parent, false)
+//        )
+
+        val inflater = LayoutInflater.from(parent.context)
+        val binding = ItemContacBinding.inflate(inflater, parent, false)
+        return ViewHolder(binding)
     }
 
     override fun getItemCount(): Int = listItemMenu!!.size
 
-    override fun onBindViewHolder(holder: RclvItemContac.ViewHolder, position: Int) {
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = listItemMenu?.get(position)
         if (item != null) {
             holder.onBind(item, context)
