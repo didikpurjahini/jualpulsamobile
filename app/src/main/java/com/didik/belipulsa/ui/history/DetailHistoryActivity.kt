@@ -21,6 +21,7 @@ import com.androidnetworking.common.Priority
 import com.androidnetworking.error.ANError
 import com.androidnetworking.interfaces.JSONObjectRequestListener
 import com.bumptech.glide.Glide
+import com.didik.belipulsa.R
 import com.didik.belipulsa.databinding.ActivityDetailHistoryBinding
 import com.didik.belipulsa.helper.Cons
 import com.didik.belipulsa.helper.MyUtil
@@ -79,6 +80,8 @@ class DetailHistoryActivity : AppCompatActivity() {
                 binding.TvpilihFile.text = "Pilih File bukti transfer lagi."
                 Glide.with(this)
                     .load(Cons.BASE_URL_IMAGE + upload)
+                    .placeholder(R.drawable.icon)
+                    .error(com.google.android.material.R.drawable.mtrl_ic_error)
                     .into(binding.IvBuktiTranfer)
             }
             binding.TvpilihFile.setOnClickListener {
@@ -126,14 +129,7 @@ class DetailHistoryActivity : AppCompatActivity() {
         }
     }
 
-    private fun openCamera() {
-        See.log("open camera")
-        Intent(MediaStore.ACTION_IMAGE_CAPTURE).also { takePictureIntent ->
-            takePictureIntent.resolveActivity(packageManager)?.also {
-                startActivityForResult(takePictureIntent, REQUEST_IMAGE_CAPTURE)
-            }
-        }
-    }
+
 
     private fun openGallery() {
         Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI).also { pickPictureIntent ->
@@ -158,14 +154,8 @@ class DetailHistoryActivity : AppCompatActivity() {
                         val compressedFile = compressBitmapToFile(resizedBitmap)
 
                         // Load the compressed image into the ImageView using Glide
-                        Glide.with(this)
-                            .load(compressedFile)
-                            .into(binding.IvBuktiTranfer)
 
-                        fileName = compressedFile.name
-
-                        fileName = File(it.path!!).name
-                        SendImage(id)
+                        SendImage(id, compressedFile)
 
                     }
                 }
@@ -205,104 +195,36 @@ class DetailHistoryActivity : AppCompatActivity() {
         return file
     }
 
-    private fun handleFileSelection(intentExtras : Bundle) {
-        val folder = File(Environment.getExternalStorageDirectory(), "BeliPulsa")
-        if (!folder.exists()) folder.mkdir()
-        file = File(folder.absolutePath, "BuktiTransfer")
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Dexter.withActivity(this)
-                .withPermissions(Manifest.permission.READ_MEDIA_IMAGES)
-                .withListener(object : MultiplePermissionsListener {
-                    override fun onPermissionsChecked(report: MultiplePermissionsReport?) {
-                        if (report?.areAllPermissionsGranted() == true) {
-//                            startImagePicker(intentExtras)
-
-                            See.log("start image pick on")
-                        }
-                    }
-
-                    override fun onPermissionRationaleShouldBeShown(
-                        permissions: MutableList<PermissionRequest>?,
-                        token: PermissionToken?
-                    ) {
-                        token?.continuePermissionRequest()
-                    }
-                }).check()
-        } else {
-            Dexter.withActivity(this)
-                .withPermissions(
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                )
-                .withListener(object : MultiplePermissionsListener {
-                    override fun onPermissionsChecked(report: MultiplePermissionsReport?) {
-                        if (report?.areAllPermissionsGranted() == true) {
-//                            startImagePicker(intentExtras)
-                        }
-                    }
-
-                    override fun onPermissionRationaleShouldBeShown(
-                        permissions: MutableList<PermissionRequest>?,
-                        token: PermissionToken?
-                    ) {
-                        token?.continuePermissionRequest()
-                    }
-                }).check()
-        }
-    }
-
-//    private fun startImagePicker(intent: Bundle) {
-//        ImagePicker.with(this)
-//            .galleryOnly()
-//            .cropSquare()
-//            .compress(512)
-//            .saveDir(file!!)
-//            .maxResultSize(1080, 512)
-//            .start { resultCode, data ->
-//                if (resultCode == Activity.RESULT_OK) {
-//                    data?.data?.let {
-//                        Glide.with(this)
-//                            .load(it)
-//                            .into(binding.IvBuktiTranfer)
-//
-//                        fileName = File(it.path!!).name
-//                        intent.getInt(Cons.id).let { id ->
-//                            SendImage(id.toString())
-//                        }
-//                    }
-//                } else if (resultCode == ImagePicker.RESULT_ERROR) {
-//                    Toast.makeText(
-//                        this,
-//                        ImagePicker.getError(data),
-//                        Toast.LENGTH_SHORT
-//                    ).show()
-//                }
-//            }
-//
-//    }
-
-
-    private fun SendImage(id: Int) {
+    private fun SendImage(id: Int, file: File) {
+        See.log("send Image ")
         val token =
             MyUtil.getPreferencesUtil(this@DetailHistoryActivity)
                 .getString(Cons.TOKEN, "").toString()
-        val FilePath = "${file}/${fileName}"
-        val NameFile = File(FilePath)
+//        val FilePath = "${file}/${fileName}"
+//        val NameFile = File(FilePath)
         progressDialog.show()
 
         AndroidNetworking.upload(Cons.URLupload_bukti)
             .addHeaders(Cons.AUTHORIZATION, Cons.Bearer + token)
-            .addMultipartFile(Cons.upload,  if (fileName.isNullOrEmpty()) null else NameFile)
+//            .addMultipartFile(Cons.upload,  if (fileName.isNullOrEmpty()) null else NameFile)
+            .addMultipartFile(Cons.upload,file)
             .addMultipartParameter(Cons.id,id.toString())
             .setPriority(Priority.HIGH)
             .build()
             .getAsJSONObject(object : JSONObjectRequestListener{
                 override fun onResponse(p0: JSONObject?) {
+                    See.log(p0.toString())
                     progressDialog.dismiss()
                     val json = JSONObject(p0.toString())
                     val apiMessage = json.getInt(Cons.API_STATUS)
                     if (apiMessage.equals(Cons.INT_STATUS)){
+                        Glide.with(this@DetailHistoryActivity)
+                            .load(file)
+                            .into(binding.IvBuktiTranfer)
+
+                        onBackPressed()
+
                         See.toast(binding.root.context, "Mohon menunggu admin akan segera transfer ke rekening anda.")
 
                     } else {
@@ -312,8 +234,8 @@ class DetailHistoryActivity : AppCompatActivity() {
                 }
 
                 override fun onError(anError: ANError?) {
+                    See.log(anError.toString())
                     progressDialog.dismiss()
-                    progressDialog?.dismiss()
                     val json = JSONObject(anError?.errorBody)
                     See.log("Result HomeFragment : ${anError?.errorBody}")
                     val apiMessage = json.getString(Cons.API_MESSAGE)
@@ -332,6 +254,10 @@ class DetailHistoryActivity : AppCompatActivity() {
                 }
 
             })
+    }
+
+    override fun onBackPressed() {
+        super.onBackPressed()
     }
 
 
