@@ -52,9 +52,9 @@ class HistoryNewFragment : Fragment() {
     private fun loadHistory() {
         val token = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.TOKEN, "")
         progressDialog?.show()
+        See.log("Device id "+MyUtil.getDeviceId(binding.root.context))
         AndroidNetworking.post(Cons.Urllist_transaksi_v2)
             .addHeaders(Cons.AUTHORIZATION, token)
-            .addBodyParameter(Cons.STATUS,Cons.PENDING)
             .addBodyParameter(Cons.DEVICE,MyUtil.getDeviceId(binding.root.context))
             .setPriority(Priority.HIGH)
             .build()
@@ -62,7 +62,7 @@ class HistoryNewFragment : Fragment() {
                 override fun onResponse(response: JSONObject?) {
                     progressDialog?.dismiss()
                     val respon = response?.toString()
-                    See.log("response rate : $respon")
+                    See.log("response histroy transaksi : $respon")
                     val json = JSONObject(respon)
                     val apiStatus = json.getInt(Cons.API_STATUS)
                     if (apiStatus.equals(Cons.INT_STATUS)) {

@@ -150,6 +150,7 @@
             <ImageView
                 android:id="@+id/IvBuktiTranfer"
                 android:layout_width="match_parent"
+                android:src="@drawable/icon"
                 android:layout_height="@dimen/_100sdp"
                 android:layout_marginTop="@dimen/_10sdp"
                 android:layout_marginBottom="@dimen/_10sdp" />

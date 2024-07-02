@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.Intent
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.didik.belipulsa.R
 import com.didik.belipulsa.databinding.ItemHistoryBinding
 import com.didik.belipulsa.helper.Cons
 import com.didik.belipulsa.helper.MyUtil
@@ -27,6 +29,21 @@ class RclvHistory(val context: Context, var listUser: List<ResponseListTrxV2.Dat
 //            binding.tvRateThree.text = rate.rate_three + "%"
             binding.imgFotoOperator.setImageUrl(Cons.BASE_URL_IMAGE+rate.icon_menu)
             binding.tvStatusTrx.setText(rate.status)
+            when (rate.status) {
+                "SUKSES" -> {
+                    binding.tvStatusTrx.text = rate.status
+                    binding.tvStatusTrx.setTextColor(ContextCompat.getColor(context, R.color.green))
+                }
+                "PENDING" -> {
+                    binding.tvStatusTrx.text = rate.status
+                    binding.tvStatusTrx.setTextColor(ContextCompat.getColor(context, R.color.yello))
+                }
+                "GAGAL" -> {
+                    binding.tvStatusTrx.text = rate.status
+                    binding.tvStatusTrx.setTextColor(ContextCompat.getColor(context, R.color.red))
+                }
+            }
+
             binding.tvJumlahTrx.setText(MyUtil.numberToCurrency(rate.nominal.toInt()))
             binding.tvTipeTrx.setText(rate.bank)
 

@@ -212,6 +212,7 @@ class FromTransaksi : AppCompatActivity() {
             .build()
             .getAsJSONObject(object : JSONObjectRequestListener {
                 override fun onResponse(response: JSONObject?) {
+                    progressDialog?.dismiss()
                     val respon = response?.toString()
                     See.log("response post aturan : $respon")
                     val json = JSONObject(respon)
@@ -235,7 +236,7 @@ class FromTransaksi : AppCompatActivity() {
                                 numberToCurrency(
                                     data.nominal.toInt()
                                 )
-                            }, \n pulsa sisa setelah trasfer minimal ${numberToCurrency(data.sisa_pulsa)}"
+                            }, \n pulsa sisa setelah transfer minimal ${numberToCurrency(data.sisa_pulsa)}"
                         )
 
                         BtnBatal.setOnClickListener {
@@ -243,8 +244,52 @@ class FromTransaksi : AppCompatActivity() {
                         }
 
                         BtnYa.setOnClickListener {
-                            sendDataTransaksi()
+//                            sendDataTransaksi()
                             dialog.dismiss()
+
+                            val dialogb = BottomSheetDialog(this@FromTransaksi)
+
+                            // on below line we are inflating a layout file which we have created.
+                            val view = layoutInflater.inflate(R.layout.bottom_sheet_dialog, null)
+
+                            // on below line we are creating a variable for our button
+                            // which we are using to dismiss our dialog.
+                            val BtnAdmin = view.findViewById<Button>(R.id.BtnAdmin)
+                            val TvClose = view.findViewById<TextView>(R.id.TvClose)
+                            val BtnAplikasi = view.findViewById<Button>(R.id.BtnAplikasi)
+
+                            // on below line we are adding on click listener
+                            // for our dismissing the dialog button.
+                            TvClose.setOnClickListener {
+                                // on below line we are calling a dismiss
+                                // method to close our dialog.
+                                dialogb.dismiss()
+                            }
+                            BtnAdmin.setOnClickListener {
+                                sendDataTransaksi(1)
+                                dialogb.dismiss()
+                            }
+
+                            BtnAplikasi.setOnClickListener {
+                                sendDataTransaksi(2)
+
+                                dialogb.dismiss()
+
+
+                            }
+                            // below line is use to set cancelable to avoid
+                            // closing of dialog box when clicking on the screen.
+                            dialogb.setCancelable(false)
+
+                            // on below line we are setting
+                            // content view to our view.
+                            dialogb.setContentView(view)
+
+                            // on below line we are calling
+                            // a show method to display a dialog.
+                            dialogb.show()
+
+
                         }
 
 
@@ -264,7 +309,8 @@ class FromTransaksi : AppCompatActivity() {
 
                     } else {
                         if (!apiMessage.isNullOrEmpty()) {
-                            sendDataTransaksi()
+                            sendDataTransaksi(1)
+
                             See.toast(binding.root.context, apiMessage)
                         }
                     }
@@ -291,7 +337,7 @@ class FromTransaksi : AppCompatActivity() {
 
     }
 
-    private fun sendDataTransaksi() {
+    private fun sendDataTransaksi(tipe: Int) {
         var bank = binding.spnSatuan.selectedItem as String
         progressDialog?.show()
         val token = getPreferencesUtil(this).getString(Cons.TOKEN, "")
@@ -305,6 +351,7 @@ class FromTransaksi : AppCompatActivity() {
             .addBodyParameter("rate", "$rate")
             .addBodyParameter("transfer", "$result_bagi")
             .addBodyParameter("bank", "$bank")
+            .addBodyParameter("tipe",tipe.toString())
             .addBodyParameter(
                 "norekening",
                 "${binding.EtnoRekening.editText?.editableText.toString()}"
@@ -326,25 +373,8 @@ class FromTransaksi : AppCompatActivity() {
                         val data = Gson().fromJson(respon, ResponseTransaksiNew::class.java)
 
                         if (data.kode.equals("1")) {
-                            val dialog = BottomSheetDialog(this@FromTransaksi)
 
-                            // on below line we are inflating a layout file which we have created.
-                            val view = layoutInflater.inflate(R.layout.bottom_sheet_dialog, null)
-
-                            // on below line we are creating a variable for our button
-                            // which we are using to dismiss our dialog.
-                            val BtnAdmin = view.findViewById<Button>(R.id.BtnAdmin)
-                            val TvClose = view.findViewById<TextView>(R.id.TvClose)
-                            val BtnAplikasi = view.findViewById<Button>(R.id.BtnAplikasi)
-
-                            // on below line we are adding on click listener
-                            // for our dismissing the dialog button.
-                            TvClose.setOnClickListener {
-                                // on below line we are calling a dismiss
-                                // method to close our dialog.
-                                dialog.dismiss()
-                            }
-                            BtnAdmin.setOnClickListener {
+                            if (tipe.equals(1)) {
                                 sendMessage(
                                     "Nominal : ${binding.Etnominal.text} \n" +
                                             "Provider : $menu \n" +
@@ -353,28 +383,16 @@ class FromTransaksi : AppCompatActivity() {
                                             "NoRek : ${binding.EtnoRekening.editText?.editableText.toString()} \n" +
                                             "Atas Nama : ${binding.EtAtasNama.editText?.editableText.toString()}"
                                 )
-                                dialog.dismiss()
-                            }
+                             onBackPressed()
 
-                            BtnAplikasi.setOnClickListener {
+                            } else {
 
                                 ShowDial(data.format)
                                 See.log("data format {${data.format}}")
-                                dialog.dismiss()
-
-
+                                onBackPressed()
                             }
-                            // below line is use to set cancelable to avoid
-                            // closing of dialog box when clicking on the screen.
-                            dialog.setCancelable(false)
 
-                            // on below line we are setting
-                            // content view to our view.
-                            dialog.setContentView(view)
 
-                            // on below line we are calling
-                            // a show method to display a dialog.
-                            dialog.show()
 
 
                         } else {
@@ -386,6 +404,7 @@ class FromTransaksi : AppCompatActivity() {
                                         "NoRek : ${binding.EtnoRekening.editText?.editableText.toString()} \n" +
                                         "Atas Nama : ${binding.EtAtasNama.editText?.editableText.toString()}"
                             )
+                            onBackPressed()
 
                         }
 
