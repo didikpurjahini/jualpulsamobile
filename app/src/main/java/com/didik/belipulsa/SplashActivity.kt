@@ -14,6 +14,10 @@ import com.didik.belipulsa.helper.Cons
 import com.didik.belipulsa.helper.MyUtil
 import com.didik.belipulsa.helper.See
 import com.didik.belipulsa.model.ResponseToken
+import com.google.firebase.Firebase
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.google.firebase.remoteconfig.remoteConfig
+import com.google.firebase.remoteconfig.remoteConfigSettings
 import com.google.gson.Gson
 import org.json.JSONObject
 
@@ -27,8 +31,11 @@ class SplashActivity : AppCompatActivity() {
         binding = ActivitySplashBinding.inflate(layoutInflater)
         supportActionBar?.hide()
         setContentView(binding.root)
+
+        setRemoteConfig()
         AndroidNetworking.initialize(applicationContext)
         dialog = MyUtil.progressDialog(binding.root.context)
+
         val token = MyUtil.getPreferencesUtil(this).getString(Cons.TOKEN, "")
         val setuju = MyUtil.getPreferencesUtil(this).getBoolean(Cons.SETUJU, false)
         binding.tvVersion.text = getString(R.string.app_name) + " Ver. " + BuildConfig.VERSION_NAME
@@ -42,6 +49,49 @@ class SplashActivity : AppCompatActivity() {
             setuju == false -> loadSyarat()
 
         }
+
+
+    }
+
+    private fun setRemoteConfig() {
+
+        var url = ""
+        val remoteConfig: FirebaseRemoteConfig = Firebase.remoteConfig
+        val configSettings = remoteConfigSettings {
+            minimumFetchIntervalInSeconds = 60
+        }
+        remoteConfig.setConfigSettingsAsync(configSettings)
+
+        remoteConfig.fetchAndActivate()
+            .addOnCompleteListener(this) {task ->
+                if (task.isSuccessful) {
+                    val update = task.result
+                    See.toast(this, "Fetch adn activate succes")
+                } else {
+                    See.toast(this, "fetch failed")
+                }
+
+            }
+        remoteConfig.getString("base_url").let {
+            See.log("response config  base_url $it")
+            url = it
+        }
+        remoteConfig.getString("base_url_image").let {
+            See.log("response config base_url_image $it")
+        }
+
+        remoteConfig.getBoolean("status_url_api").let {
+            See.log("response config status_url_api $it")
+
+            if (it){
+
+            } else {
+
+            }
+
+
+        }
+
 
 
     }

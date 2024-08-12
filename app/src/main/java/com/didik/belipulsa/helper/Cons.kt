@@ -1,9 +1,36 @@
 package com.didik.belipulsa.helper
 
+import android.app.Application
+import android.content.Context
+import com.didik.belipulsa.SplashActivity
+import com.didik.belipulsa.helper.MyUtil.Companion.getPreferencesUtil
+
+
 interface Cons {
+
+
+
     companion object {
         val TAG = "BeliPulsa"
         val DEBUG = true
+
+
+
+
+
+
+
+
+
+        val status_url_api = "status_url_api"
+        val base_url = "base_url"
+        val base_url_image = "base_url_image"
+
+
+
+
+
+
 
 
 

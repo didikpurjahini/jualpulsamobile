@@ -79,9 +79,9 @@ class DetailHistoryActivity : AppCompatActivity() {
             it.getString(Cons.upload)?.let { upload ->
                 binding.TvpilihFile.text = "Pilih File bukti transfer lagi."
                 Glide.with(this)
-                    .load(Cons.BASE_URL_IMAGE + upload)
+                    .load(upload)
                     .placeholder(R.drawable.icon)
-                    .error(com.google.android.material.R.drawable.mtrl_ic_error)
+                    .error(R.drawable.ic_baseline_wifi_off_24)
                     .into(binding.IvBuktiTranfer)
             }
             binding.TvpilihFile.setOnClickListener {
