@@ -12,27 +12,11 @@ interface Cons {
 
     companion object {
         val TAG = "BeliPulsa"
-        val DEBUG = true
-
-
-
-
-
-
-
-
+        val DEBUG = false
 
         val status_url_api = "status_url_api"
         val base_url = "base_url"
         val base_url_image = "base_url_image"
-
-
-
-
-
-
-
-
 
         val BASE_URL = "http://belipulsa.purja.web.id/public/api"
         val BASE_URL_IMAGE = "http://belipulsa.purja.web.id/public/"
@@ -79,19 +63,19 @@ interface Cons {
         val upload= "upload"
 
 
+        val URLgettoken= "/get-token"
 
+        val URLprofil_working= "/profil_working"
 
-        val URLprofil_working= "$BASE_URL/profil_working"
-        val URLgettoken= "$BASE_URL/get-token"
-        val URLrateid= "$BASE_URL/rateid"
-        val URLcontac_list = "$BASE_URL/contac_list"
-        val URLupload_bukti = "$BASE_URL/upload_bukti"
-        val URLpayment_list = "$BASE_URL/payment_list"
-        val URLrate_list  = "$BASE_URL/rate_list"
-        val UrlTransaksi = "$BASE_URL/transaksi"
-        val Urltransaksi_v2 = "$BASE_URL/transaksi_v2"
-        val UrlHitungBiayaKirimm_v2 = "$BASE_URL/hitung-biaya-kirim"
-        val Urllist_transaksi_v2 = "$BASE_URL/list_transaksi_v2"
+        val URLrateid= "/rateid"
+        val URLcontac_list = "/contac_list"
+        val URLupload_bukti = "/upload_bukti"
+        val URLpayment_list = "/payment_list"
+        val URLrate_list  = "/rate_list"
+        val UrlTransaksi = "/transaksi"
+        val Urltransaksi_v2 = "/transaksi_v2"
+        val UrlHitungBiayaKirimm_v2 = "/hitung-biaya-kirim"
+        val Urllist_transaksi_v2 = "/list_transaksi_v2"
 
 
 

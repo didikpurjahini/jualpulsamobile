@@ -41,6 +41,8 @@ class NotificationsFragment : Fragment() {
     // onDestroyView.
     private val binding get() = _binding!!
     lateinit var contexts: Context
+    var nohp =""
+    lateinit var btncs : Button
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -52,11 +54,12 @@ class NotificationsFragment : Fragment() {
 
         _binding = FragmentNotificationsBinding.inflate(inflater, container, false)
         val root: View = binding.root
+        btncs = binding.btncs
 
         val textView: TextView = binding.textNotifications
         val RvContac: RecyclerView = binding.RvContac
         contexts = binding.root.context
-        val btncs: Button = binding.btncs
+
         progressDialog = MyUtil.progressDialog(binding.root.context)
 
 
@@ -65,9 +68,9 @@ class NotificationsFragment : Fragment() {
         var listMenu: MutableList<Contac>
         var colSpan = 1
         listMenu = mutableListOf(
-            Contac(R.drawable.ic_baseline_mark_email_read_24, "Email", "belipulsa@gmail.com"),
-            Contac(R.drawable.ic_baseline_web_24, "Website", "www.belipulsa.com"),
-            Contac(R.drawable.ic_baseline_contact_phone_24, "Phone", "+6285706916051")
+            Contac(R.drawable.ic_baseline_mark_email_read_24, "Email", "belipulsadigital@gmail.com"),
+            Contac(R.drawable.ic_baseline_web_24, "Website", "www.belipulsadigital.com"),
+            Contac(R.drawable.ic_baseline_contact_phone_24, "Phone", "+6289686590700")
 
         )
 
@@ -77,9 +80,9 @@ class NotificationsFragment : Fragment() {
 //            setHasFixedSize(true)
 //        }
 
-        btncs.setOnClickListener {
-            sendMessage("Hay, Admin Beli Pulsa Mohon info tentang jual pulsa dong..?")
-        }
+//        btncs.setOnClickListener {
+//
+//        }
 
 
 
@@ -93,7 +96,8 @@ class NotificationsFragment : Fragment() {
     private fun loadContac() {
         val token = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.TOKEN, "")
         progressDialog?.show()
-        AndroidNetworking.post(Cons.URLcontac_list)
+        val url = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.base_url,"")
+        AndroidNetworking.post(url+Cons.URLcontac_list)
             .addHeaders(Cons.AUTHORIZATION, token)
             .setPriority(Priority.HIGH)
             .build()
@@ -109,6 +113,26 @@ class NotificationsFragment : Fragment() {
                         if (data.isNullOrEmpty()) {
 
                         } else {
+                            data.forEach {
+                                if (it != null) {
+                                    if (it.id!!.equals("4")) {
+                                        nohp = it.subject_contact.toString()
+                                        var message = it.detail_contact
+
+                                        if (nohp.isNullOrEmpty()) {
+                                            btncs.visibility = View.INVISIBLE
+                                        } else {
+                                            btncs.visibility = View.VISIBLE
+                                            btncs.setOnClickListener {
+                                                sendMessage(message.toString(),nohp)
+                                            }
+                                        }
+
+
+                                    }
+
+                                }
+                            }
                             binding.RvContac.apply {
                                 adapter = RclvItemContac(binding.root.context, data)
                                 layoutManager = GridLayoutManager(binding.root.context, 1)
@@ -144,12 +168,12 @@ class NotificationsFragment : Fragment() {
 
     }
 
-    fun sendMessage(message: String) {
+    fun sendMessage(message: String,nohp:String) {
         try {
             val intent = Intent(Intent.ACTION_VIEW) // setting action
 
             val url =
-                "https://api.whatsapp.com/send?phone=+6289686590608" + "&text=" + URLEncoder.encode(
+                "https://api.whatsapp.com/send?phone=${nohp}" + "&text=" + URLEncoder.encode(
                     message,
                     "UTF-8"
                 )

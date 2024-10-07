@@ -23,6 +23,7 @@
 
     <Button
         android:id="@+id/btncs"
+        android:visibility="invisible"
         android:layout_marginLeft="@dimen/_40sdp"
         android:layout_marginRight="@dimen/_40sdp"
         android:layout_width="match_parent"

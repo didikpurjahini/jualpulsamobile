@@ -203,8 +203,8 @@ class FromTransaksi : AppCompatActivity() {
     private fun sendAturanKirim() {
         progressDialog?.show()
         val token = getPreferencesUtil(this).getString(Cons.TOKEN, "")
-
-        AndroidNetworking.post(Cons.UrlHitungBiayaKirimm_v2)
+        val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url,"")
+        AndroidNetworking.post(url+Cons.UrlHitungBiayaKirimm_v2)
             .addHeaders(Cons.AUTHORIZATION, token)
             .addBodyParameter("nominal", binding.Etnominal.text.toString().toInt().toString())
             .addBodyParameter("provider", id)
@@ -341,8 +341,8 @@ class FromTransaksi : AppCompatActivity() {
         var bank = binding.spnSatuan.selectedItem as String
         progressDialog?.show()
         val token = getPreferencesUtil(this).getString(Cons.TOKEN, "")
-
-        AndroidNetworking.post(Cons.Urltransaksi_v2)
+        val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url,"")
+        AndroidNetworking.post(url+Cons.Urltransaksi_v2)
             .addHeaders(Cons.AUTHORIZATION, token)
             .addBodyParameter("device", MyUtil.getDeviceId(this))
             .addBodyParameter("provider", id)
@@ -441,7 +441,8 @@ class FromTransaksi : AppCompatActivity() {
     private fun loadRateId(id: String?) {
         progressDialog?.show()
         val token = MyUtil.getPreferencesUtil(this).getString(Cons.TOKEN, "")
-        AndroidNetworking.post(Cons.URLrateid)
+        val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url,"")
+        AndroidNetworking.post(url+Cons.URLrateid)
             .addHeaders(Cons.AUTHORIZATION, token)
             .addBodyParameter(Cons.NAMA_PROVIDER, id)
             .setPriority(Priority.HIGH)
@@ -460,7 +461,8 @@ class FromTransaksi : AppCompatActivity() {
                             no_admin = data.no_admin.toString()
                             data.rate_id?.map {
                                 if (it != null) {
-                                    binding.imgFotoOperator.setImageUrl(Cons.BASE_URL_IMAGE + it.icon_provider)
+                                    val url_image = MyUtil.getPreferencesUtil(this@FromTransaksi).getString(Cons.base_url_image,"")
+                                    binding.imgFotoOperator.setImageUrl(url_image + it.icon_provider)
                                     nominal_new_one_min = it.nominal_new_one_min!!
                                     nominal_new_one_max = it.nominal_new_one_max!!
                                     nominal_new_two_min = it.nominal_new_two_min!!

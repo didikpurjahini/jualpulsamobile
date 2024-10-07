@@ -27,7 +27,8 @@ class RclvHistory(val context: Context, var listUser: List<ResponseListTrxV2.Dat
 //            binding.tvRateOne.text = rate.rate_one + "%"
 //            binding.tvRateTwo.text = rate.rate_two + "%"
 //            binding.tvRateThree.text = rate.rate_three + "%"
-            binding.imgFotoOperator.setImageUrl(Cons.BASE_URL_IMAGE+rate.icon_menu)
+            val url_image = MyUtil.getPreferencesUtil(context).getString(Cons.base_url_image,"")
+            binding.imgFotoOperator.setImageUrl(url_image+rate.icon_menu)
             binding.tvStatusTrx.setText(rate.status)
             when (rate.status) {
                 "SUKSES" -> {
