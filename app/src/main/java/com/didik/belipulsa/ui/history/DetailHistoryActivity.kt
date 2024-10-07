@@ -71,7 +71,8 @@ class DetailHistoryActivity : AppCompatActivity() {
                 binding.include.btnBack,
                 binding.include.tvTitle
             )
-            binding.imgFotoOperator.setImageUrl(Cons.BASE_URL_IMAGE + it.getString(Cons.icon_menu))
+            val url_image = MyUtil.getPreferencesUtil(this).getString(Cons.base_url_image,"")
+            binding.imgFotoOperator.setImageUrl(url_image + it.getString(Cons.icon_menu))
             binding.tvTipeTrx.text = it.getString(Cons.bank)
             binding.tvNoRek.text = it.getString(Cons.norekening)
             binding.tvJumlahTrx.text = it.getString(Cons.nominal)
@@ -204,8 +205,8 @@ class DetailHistoryActivity : AppCompatActivity() {
 //        val FilePath = "${file}/${fileName}"
 //        val NameFile = File(FilePath)
         progressDialog.show()
-
-        AndroidNetworking.upload(Cons.URLupload_bukti)
+        val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url,"")
+        AndroidNetworking.upload(url+Cons.URLupload_bukti)
             .addHeaders(Cons.AUTHORIZATION, Cons.Bearer + token)
 //            .addMultipartFile(Cons.upload,  if (fileName.isNullOrEmpty()) null else NameFile)
             .addMultipartFile(Cons.upload,file)

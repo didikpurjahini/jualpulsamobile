@@ -54,7 +54,8 @@ class DashboardFragment : Fragment() {
     private fun loadRate() {
         val token = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.TOKEN, "")
         progressDialog?.show()
-        AndroidNetworking.post(Cons.URLrate_list)
+        val url = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.base_url,"")
+        AndroidNetworking.post(url+Cons.URLrate_list)
             .addHeaders(Cons.AUTHORIZATION, token)
             .setPriority(Priority.HIGH)
             .build()

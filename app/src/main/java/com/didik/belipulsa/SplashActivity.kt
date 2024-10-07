@@ -31,31 +31,51 @@ class SplashActivity : AppCompatActivity() {
         binding = ActivitySplashBinding.inflate(layoutInflater)
         supportActionBar?.hide()
         setContentView(binding.root)
-
-        setRemoteConfig()
         AndroidNetworking.initialize(applicationContext)
         dialog = MyUtil.progressDialog(binding.root.context)
 
-        val token = MyUtil.getPreferencesUtil(this).getString(Cons.TOKEN, "")
-        val setuju = MyUtil.getPreferencesUtil(this).getBoolean(Cons.SETUJU, false)
-        binding.tvVersion.text = getString(R.string.app_name) + " Ver. " + BuildConfig.VERSION_NAME
-        See.log("token $token")
+        setRemoteConfig {isSuccessful ->
+            if (isSuccessful) {
+                val token = MyUtil.getPreferencesUtil(this).getString(Cons.TOKEN, "")
+                val setuju = MyUtil.getPreferencesUtil(this).getBoolean(Cons.SETUJU, false)
+                binding.tvVersion.text = getString(R.string.app_name) + " Ver. " + BuildConfig.VERSION_NAME
 
 
 
-        when {
-            token.isNullOrEmpty() -> hitToken(setuju)
-            token.isNotEmpty() && token.isNotBlank() && setuju == true -> loadMenu()
-            setuju == false -> loadSyarat()
 
+                when {
+                    token.isNullOrEmpty() -> hitToken(setuju)
+                    token.isNotEmpty() && token.isNotBlank() && setuju == true -> loadMenu()
+                    setuju == false -> loadSyarat()
+
+                }
+            } else {
+                MyUtil.savePreferencesUtil(this, Cons.base_url, Cons.BASE_URL)
+                MyUtil.savePreferencesUtil(this, Cons.base_url_image, Cons.BASE_URL_IMAGE)
+
+                val token = MyUtil.getPreferencesUtil(this).getString(Cons.TOKEN, "")
+                val setuju = MyUtil.getPreferencesUtil(this).getBoolean(Cons.SETUJU, false)
+                binding.tvVersion.text = getString(R.string.app_name) + " Ver. " + BuildConfig.VERSION_NAME
+
+
+
+
+                when {
+                    token.isNullOrEmpty() -> hitToken(setuju)
+                    token.isNotEmpty() && token.isNotBlank() && setuju == true -> loadMenu()
+                    setuju == false -> loadSyarat()
+
+                }
+
+            }
         }
+
 
 
     }
 
-    private fun setRemoteConfig() {
+    private fun setRemoteConfig(callback: (Boolean) -> Unit) {
 
-        var url = ""
         val remoteConfig: FirebaseRemoteConfig = Firebase.remoteConfig
         val configSettings = remoteConfigSettings {
             minimumFetchIntervalInSeconds = 60
@@ -63,38 +83,39 @@ class SplashActivity : AppCompatActivity() {
         remoteConfig.setConfigSettingsAsync(configSettings)
 
         remoteConfig.fetchAndActivate()
-            .addOnCompleteListener(this) {task ->
+            .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
                     val update = task.result
-                    See.toast(this, "Fetch adn activate succes")
+                    See.toast(this, "Fetch and activate success")
+
+                    remoteConfig.getBoolean("status_url_api").let {
+
+                        if (it) {
+                            remoteConfig.getString("base_url").let {
+                                MyUtil.savePreferencesUtil(this, Cons.base_url, it)
+                            }
+
+                            remoteConfig.getString("base_url_image").let {
+                                MyUtil.savePreferencesUtil(this, Cons.base_url_image, it)
+                            }
+
+                            val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url,"")
+                            val url_image = MyUtil.getPreferencesUtil(this).getString(Cons.base_url_image,"")
+
+                        } else {
+                            MyUtil.savePreferencesUtil(this, Cons.base_url, Cons.BASE_URL)
+                            MyUtil.savePreferencesUtil(this, Cons.base_url_image, Cons.BASE_URL_IMAGE)
+                        }
+                    }
+                    callback(true) // Panggil callback dengan nilai true
                 } else {
-                    See.toast(this, "fetch failed")
+                    See.toast(this, "Fetch failed")
+                    callback(false) // Panggil callback dengan nilai false
                 }
-
             }
-        remoteConfig.getString("base_url").let {
-            See.log("response config  base_url $it")
-            url = it
-        }
-        remoteConfig.getString("base_url_image").let {
-            See.log("response config base_url_image $it")
-        }
-
-        remoteConfig.getBoolean("status_url_api").let {
-            See.log("response config status_url_api $it")
-
-            if (it){
-
-            } else {
-
-            }
-
-
-        }
-
-
-
     }
+
+
 
     private fun loadMenu() {
         Handler().postDelayed({
@@ -107,7 +128,9 @@ class SplashActivity : AppCompatActivity() {
 
     private fun hitToken(setuju: Boolean) {
         dialog.show()
-        AndroidNetworking.post(Cons.URLgettoken)
+        val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url,"")
+
+        AndroidNetworking.post(url+Cons.URLgettoken)
             .addBodyParameter(Cons.PARAMSECRET, Cons.SECRET)
             .setPriority(Priority.HIGH)
             .build()

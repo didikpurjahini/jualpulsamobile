@@ -11,6 +11,7 @@ import com.didik.belipulsa.R
 import com.didik.belipulsa.databinding.ItemContacBinding
 import com.didik.belipulsa.databinding.ItemMenuBinding
 import com.didik.belipulsa.helper.Cons
+import com.didik.belipulsa.helper.MyUtil
 import com.didik.belipulsa.helper.See
 import com.didik.belipulsa.model.ResponseHome
 
@@ -25,7 +26,8 @@ class RclvItemMenu(val context: Context, var listItemMenu: List<ResponseHome.Dat
 //            itemView.iconMenu.setImageDrawable(context.getDrawable(menu.icon_menu!!))
 
             binding.iconMenu.setDefaultImageResId(R.drawable.icon)
-            binding.iconMenu.setImageUrl(Cons.BASE_URL_IMAGE+menu.icon_menu)
+            val url_image = MyUtil.getPreferencesUtil(context).getString(Cons.base_url_image,"")
+            binding.iconMenu.setImageUrl(url_image+menu.icon_menu)
 
             if (menu.status_menu.equals("active")){
                 binding.TvClose.visibility = View.GONE

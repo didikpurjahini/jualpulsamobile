@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.didik.belipulsa.ViewUrl
 import com.didik.belipulsa.databinding.ItemSliderBinding
 import com.didik.belipulsa.helper.Cons
+import com.didik.belipulsa.helper.MyUtil
 import com.didik.belipulsa.model.ResponseHome
 
 
@@ -21,7 +22,8 @@ class RclvBilboard(val context: Context, var listItemMenu: List<ResponseHome.Dat
         fun onBind(dataBilboard: ResponseHome.Data.Bilboard, context: Context) {
 
 //            itemView.image.setDefaultImageResId(R.drawable.icon)
-            binding.image.setImageUrl(Cons.BASE_URL_IMAGE + dataBilboard.icon_bilboard)
+            val url_image = MyUtil.getPreferencesUtil(context).getString(Cons.base_url_image,"")
+            binding.image.setImageUrl(url_image+ dataBilboard.icon_bilboard)
             itemView.setOnClickListener {
                 val intent = Intent(context, ViewUrl::class.java)
                 intent.putExtra("url", dataBilboard.link)

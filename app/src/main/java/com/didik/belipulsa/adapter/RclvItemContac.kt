@@ -20,9 +20,23 @@ class RclvItemContac(val context: Context, var listItemMenu: List<ResponseContac
 
     class ViewHolder(private val binding: ItemContacBinding) : RecyclerView.ViewHolder(binding.root) {
         fun onBind(contac: ResponseContac.Data, context: Context) {
-            binding.imgFotoOperator.setImageUrl(contac.icon_contact)
-            binding.tvTipe.text = contac.subject_contact
-            binding.tvNama.text = contac.detail_contact
+
+            if (contac.id.equals("4")) {
+                // Sembunyikan elemen UI tertentu
+                binding.imgFotoOperator.visibility = View.GONE
+                binding.tvTipe.visibility = View.GONE
+                binding.tvNama.visibility = View.GONE
+            } else {
+                // Tampilkan elemen UI untuk item lain
+                binding.imgFotoOperator.visibility = View.VISIBLE
+                binding.tvTipe.visibility = View.VISIBLE
+                binding.tvNama.visibility = View.VISIBLE
+
+                // Set nilai elemen UI
+                binding.imgFotoOperator.setImageUrl(contac.icon_contact)
+                binding.tvTipe.text = contac.subject_contact
+                binding.tvNama.text = contac.detail_contact
+            }
 
 
         }
