@@ -33,6 +33,10 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="s">
         <activity
+            android:name=".ui.rekening.RekeningActivity"
+            android:exported="false"
+            android:theme="@style/Theme.BeliPulsa.NoActionBar" />
+        <activity
             android:name=".ui.history.DetailHistoryActivity"
             android:exported="false" />
         <activity

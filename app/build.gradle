@@ -45,8 +45,9 @@ dependencies {
     implementation 'com.intuit.sdp:sdp-android:1.1.0'
     //Networking
 //    implementation 'com.amitshekhar.android:android-networking:1.0.2'
-    implementation 'com.github.amitshekhariitbhu.Fast-Android-Networking:android-networking:v1.0.2'
+//    implementation 'com.github.amitshekhariitbhu.Fast-Android-Networking:android-networking:v1.0.2'
     //gson
+    implementation 'com.github.amitshekhariitbhu.Fast-Android-Networking:android-networking:1.0.4'
     implementation 'com.google.code.gson:gson:2.10.1'
     //spinner
     implementation 'com.github.tiper:MaterialSpinner:1.4.2'
@@ -54,7 +55,7 @@ dependencies {
 
     implementation 'com.karumi:dexter:6.2.3'
     implementation 'com.github.dhaval2404:imagepicker:1.7.4'
-    implementation 'com.github.florent37:inline-activity-result-kotlin:1.0.4'
+//    implementation 'com.github.florent37:inline-activity-result-kotlin:1.0.4'
     implementation 'com.github.bumptech.glide:glide:4.16.0'
 
     implementation 'androidx.core:core-ktx:1.12.0'

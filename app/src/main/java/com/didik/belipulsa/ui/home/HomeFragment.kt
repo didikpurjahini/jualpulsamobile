@@ -179,7 +179,7 @@ class HomeFragment : Fragment() {
 
                             binding.RvMenuHome.apply {
                                 adapter = RclvItemMenu(binding.root.context, data.menu)
-                                layoutManager = GridLayoutManager(binding.root.context, 3)
+                                layoutManager = LinearLayoutManager(binding.root.context)
                                 setHasFixedSize(true)
                             }
                         }

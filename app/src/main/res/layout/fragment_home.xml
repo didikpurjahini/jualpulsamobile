@@ -96,7 +96,8 @@
         android:layout_marginRight="@dimen/_10sdp"
         android:layout_marginLeft="@dimen/_10sdp"
         android:layout_marginTop="@dimen/_5sdp"
-        android:layout_marginBottom="@dimen/_50sdp" />
+        android:paddingBottom="@dimen/_30sdp"
+       />
 
 
     <TextView

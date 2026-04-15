@@ -15,13 +15,13 @@
         android:id="@+id/navigation_history"
         android:name="com.didik.belipulsa.ui.history.HistoryNewFragment"
         android:label="@string/title_history"
-        tools:layout="@layout/fragment_dashboard" />
+        tools:layout="@layout/fragment_profil" />
 
     <fragment
         android:id="@+id/navigation_dashboard"
         android:name="com.didik.belipulsa.ui.rate.DashboardFragment"
-        android:label="@string/title_rate"
-        tools:layout="@layout/fragment_dashboard" />
+        android:label="@string/title_profil"
+        tools:layout="@layout/fragment_profil" />
 
     <fragment
         android:id="@+id/navigation_notifications"

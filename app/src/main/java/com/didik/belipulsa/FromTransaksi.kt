@@ -34,7 +34,7 @@ import java.net.URLEncoder
 class FromTransaksi : AppCompatActivity() {
     lateinit var adapterSpinnerSatuan: ArrayAdapter<String>
     var listSatuan = mutableListOf<String>()
-    var id = ""
+    var id = 0
 
     var no_admin = ""
 
@@ -58,7 +58,7 @@ class FromTransaksi : AppCompatActivity() {
         binding = ActivityFromTransaksiBinding.inflate(layoutInflater)
         setContentView(binding.root)
         menu = intent.getStringExtra("menu").toString()
-        id = intent.getStringExtra("id").toString()
+        id = intent.getIntExtra("id",0)
         supportActionBar?.title = "Form Transaksi Pulsa $menu"
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         See.Companion.log("menu aktif $menu")
@@ -207,7 +207,7 @@ class FromTransaksi : AppCompatActivity() {
         AndroidNetworking.post(url+Cons.UrlHitungBiayaKirimm_v2)
             .addHeaders(Cons.AUTHORIZATION, token)
             .addBodyParameter("nominal", binding.Etnominal.text.toString().toInt().toString())
-            .addBodyParameter("provider", id)
+            .addBodyParameter("provider", id.toString())
             .setPriority(Priority.HIGH)
             .build()
             .getAsJSONObject(object : JSONObjectRequestListener {
@@ -345,7 +345,7 @@ class FromTransaksi : AppCompatActivity() {
         AndroidNetworking.post(url+Cons.Urltransaksi_v2)
             .addHeaders(Cons.AUTHORIZATION, token)
             .addBodyParameter("device", MyUtil.getDeviceId(this))
-            .addBodyParameter("provider", id)
+            .addBodyParameter("provider", id.toString())
             .addBodyParameter("nohp", "${binding.EtNoPengirim.editText?.editableText.toString()}")
             .addBodyParameter("nominal", "${binding.Etnominal.text}")
             .addBodyParameter("rate", "$rate")
@@ -438,13 +438,13 @@ class FromTransaksi : AppCompatActivity() {
         startActivity(intent)
     }
 
-    private fun loadRateId(id: String?) {
+    private fun loadRateId(id: Int) {
         progressDialog?.show()
         val token = MyUtil.getPreferencesUtil(this).getString(Cons.TOKEN, "")
         val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url,"")
         AndroidNetworking.post(url+Cons.URLrateid)
             .addHeaders(Cons.AUTHORIZATION, token)
-            .addBodyParameter(Cons.NAMA_PROVIDER, id)
+            .addBodyParameter(Cons.NAMA_PROVIDER, id.toString())
             .setPriority(Priority.HIGH)
             .build()
             .getAsJSONObject(object : JSONObjectRequestListener {

@@ -19,4 +19,6 @@
     <string name="label_sample">"Berupa screenshot SMS/Notifikasi diaplikasi "</string>
     <string name="warning_transfer">"* Jika anda memilih trx via aplikasi proses akan lebih cepat. "</string>
     <string name="warning_label">Peringatan</string>
+    <string name="pilih_provider">Pilih Provider</string>
+    <string name="title_profil">Profil</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.didik.belipulsa.model
 
+import com.google.gson.annotations.SerializedName
+
 data class ResponseHome(
     val api_message: String?,
     val api_status: Int?,
@@ -20,12 +22,31 @@ data class ResponseHome(
         )
 
         data class Menu(
-            val created_at: String?,
-            val icon_menu: String?,
-            val id: String?,
-            val nama_menu: String?,
-            val status_menu: String?,
-            val updated_at: String?
+            @SerializedName("created_at") var createdAt: String?,
+            @SerializedName("icon_menu") var iconMenu: String?,
+            @SerializedName("icon_provider") var iconProvider: String?,
+            var id: Int?,
+            @SerializedName("menu_id") var menuId: Int?,
+            @SerializedName("nama_menu") var namaMenu: String?,
+            @SerializedName("nama_provider") var namaProvider: String?,
+            @SerializedName("nominal_new_one_max") var nominalNewOneMax: Int?,
+            @SerializedName("nominal_new_one_min") var nominalNewOneMin: Int?,
+            @SerializedName("nominal_new_three_max") var nominalNewThreeMax: Int?,
+            @SerializedName("nominal_new_three_min") var nominalNewThreeMin: Int?,
+            @SerializedName("nominal_new_two_max") var nominalNewTwoMax: Int?,
+            @SerializedName("nominal_new_two_min") var nominalNewTwoMin: Int?,
+            @SerializedName("nominal_one") var nominalOne: String?,
+            @SerializedName("nominal_three") var nominalThree: String?,
+            @SerializedName("nominal_two") var nominalTwo: String?,
+            @SerializedName("rate_id") var rateId: Int?,
+            @SerializedName("rate_new_one") var rateNewOne: Int?,
+            @SerializedName("rate_new_three") var rateNewThree: Int?,
+            @SerializedName("rate_new_two") var rateNewTwo: Int?,
+            @SerializedName("rate_one") var rateOne: String?,
+            @SerializedName("rate_three") var rateThree: String?,
+            @SerializedName("rate_two") var rateTwo: String?,
+            @SerializedName("status_menu") var statusMenu: String?,
+            @SerializedName("updated_at") var updatedAt: String?
         )
 
         data class ProfilWorking(

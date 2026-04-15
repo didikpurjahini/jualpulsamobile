@@ -9,8 +9,21 @@ import androidx.navigation.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
+import com.androidnetworking.AndroidNetworking
+import com.androidnetworking.error.ANError
+import com.androidnetworking.interfaces.JSONObjectRequestListener
 import com.didik.belipulsa.databinding.ActivityMainBinding
+import com.didik.belipulsa.helper.Cons
+import com.didik.belipulsa.helper.MyUtil
+import com.didik.belipulsa.helper.See
+import com.didik.belipulsa.model.ResponseMenu
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.gson.Gson
+import com.didik.belipulsa.adapter.RclvItemMenuSheet
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
@@ -23,6 +36,53 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         val navView: BottomNavigationView = binding.navView
+      binding.fabMenu.setOnClickListener {
+          var token = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.TOKEN, "")
+
+          val url = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.base_url,"")
+          AndroidNetworking.post(url+Cons.URLmenu_sheet)
+              .addHeaders(Cons.AUTHORIZATION, token)
+              .build()
+              .getAsJSONObject(object : JSONObjectRequestListener {
+                  override fun onResponse(p0: JSONObject?) {
+                  val respon = p0.toString()
+                  See.log("response HitHome : $respon")
+                  val json = JSONObject(respon)
+                  val apiStatus = json.getInt(Cons.API_STATUS)
+                  if (apiStatus.equals(Cons.INT_STATUS)){
+                      val data = Gson().fromJson(respon, ResponseMenu::class.java).data
+                      if (data != null) {
+                          val dialog = BottomSheetDialog(this@MainActivity)
+                          val view = layoutInflater.inflate(R.layout.bottom_sheet_menu, null)
+                          dialog.setContentView(view)
+
+                          val rvMenu = view.findViewById<RecyclerView>(R.id.rvmenu)
+                          val tvClose = view.findViewById<TextView>(R.id.TvClose)
+
+                          rvMenu.layoutManager = GridLayoutManager(this@MainActivity, 2)
+                          val adapter = RclvItemMenuSheet(this@MainActivity, data)
+                          rvMenu.adapter = adapter
+
+                          tvClose.setOnClickListener {
+                              dialog.dismiss()
+                          }
+
+                          dialog.show()
+                      }
+                  }
+                      
+                         
+                  }
+
+                  override fun onError(p0: ANError?) {
+                     
+                  }
+
+              })
+
+
+      }
+
 
         val navController = findNavController(R.id.nav_host_fragment_activity_main)
         // Passing each menu ID as a set of Ids because each
