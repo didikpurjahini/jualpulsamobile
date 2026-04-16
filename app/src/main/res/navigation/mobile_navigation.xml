@@ -7,25 +7,25 @@
 
     <fragment
         android:id="@+id/navigation_home"
-        android:name="com.didik.belipulsa.ui.home.HomeFragment"
+        android:name="com.didik.jualpulsa.ui.home.HomeFragment"
         android:label="@string/title_home"
         tools:layout="@layout/fragment_home" />
 
     <fragment
         android:id="@+id/navigation_history"
-        android:name="com.didik.belipulsa.ui.history.HistoryNewFragment"
+        android:name="com.didik.jualpulsa.ui.history.HistoryNewFragment"
         android:label="@string/title_history"
         tools:layout="@layout/fragment_profil" />
 
     <fragment
         android:id="@+id/navigation_dashboard"
-        android:name="com.didik.belipulsa.ui.rate.DashboardFragment"
+        android:name="com.didik.jualpulsa.ui.rate.DashboardFragment"
         android:label="@string/title_profil"
         tools:layout="@layout/fragment_profil" />
 
     <fragment
         android:id="@+id/navigation_notifications"
-        android:name="com.didik.belipulsa.ui.contac.NotificationsFragment"
+        android:name="com.didik.jualpulsa.ui.contac.ContacFragment"
         android:label="@string/title_contact"
         tools:layout="@layout/fragment_notifications" />
 </navigation>

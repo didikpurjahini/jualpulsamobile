@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:padding="20dp">
 
@@ -17,11 +18,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="Nama Bank (Contoh: BCA)">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etBankName"
+
+        <com.tiper.MaterialSpinner
+            android:id="@+id/spnBank"
+            style="@style/customOutlineBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textCapCharacters"/>
+            android:hint="Bank"
+            android:splitMotionEvents="true"
+            android:textColor="@color/colorPrimary"
+            app:hintTextColor="@color/colorPrimary"
+            app:boxStrokeColor="@color/colorPrimary"
+            app:spinnerMode="dialog" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
