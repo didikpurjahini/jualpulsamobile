@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "596050973479",
+    "project_id": "jualpulsa-convert-pulsa",
+    "storage_bucket": "jualpulsa-convert-pulsa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:596050973479:android:4ec449232cf8fe7b1fcf02",
+        "android_client_info": {
+          "package_name": "com.didik.jualpulsa"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "596050973479-lrfvsksoai30fas53ibuf3g4jf9a2gbv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.didik.jualpulsa",
+            "certificate_hash": "340b40b4dd69d17ce4c725bb439ae225bb1dc5d6"
+          }
+        },
+        {
+          "client_id": "596050973479-tjukvs0s12r7nioujsshh7cnmkm5q266.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNhG8bxRUNK91ASU_gMctprhAb_S6U6mg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "596050973479-tjukvs0s12r7nioujsshh7cnmkm5q266.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
