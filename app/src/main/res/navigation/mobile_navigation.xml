@@ -15,17 +15,19 @@
         android:id="@+id/navigation_history"
         android:name="com.didik.jualpulsa.ui.history.HistoryNewFragment"
         android:label="@string/title_history"
-        tools:layout="@layout/fragment_profil" />
+        tools:layout="@layout/fragment_history" />
 
     <fragment
-        android:id="@+id/navigation_dashboard"
-        android:name="com.didik.jualpulsa.ui.rate.DashboardFragment"
+        android:id="@+id/navigation_contac"
+        android:name="com.didik.jualpulsa.ui.contac.ContacFragment"
+        android:label="@string/title_contact"
+        tools:layout="@layout/fragment_contac" />
+
+    <fragment
+        android:id="@+id/navigation_profil"
+        android:name="com.didik.jualpulsa.ui.profil.ProfilFragment"
         android:label="@string/title_profil"
         tools:layout="@layout/fragment_profil" />
 
-    <fragment
-        android:id="@+id/navigation_notifications"
-        android:name="com.didik.jualpulsa.ui.contac.ContacFragment"
-        android:label="@string/title_contact"
-        tools:layout="@layout/fragment_notifications" />
+
 </navigation>

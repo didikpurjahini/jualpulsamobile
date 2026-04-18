@@ -21,7 +21,7 @@ import com.androidnetworking.error.ANError
 import com.androidnetworking.interfaces.JSONObjectRequestListener
 import com.didik.jualpulsa.R
 import com.didik.jualpulsa.adapter.RclvItemContac
-import com.didik.jualpulsa.databinding.FragmentNotificationsBinding
+import com.didik.jualpulsa.databinding.FragmentContacBinding
 import com.didik.jualpulsa.helper.Cons
 import com.didik.jualpulsa.helper.MyUtil
 import com.didik.jualpulsa.helper.See
@@ -33,7 +33,7 @@ import java.net.URLEncoder
 
 
 class ContacFragment : Fragment() {
-    private var _binding: FragmentNotificationsBinding? = null
+    private var _binding: FragmentContacBinding? = null
     lateinit var progressDialog: Dialog
     // This property is only valid between onCreateView and
     // onDestroyView.
@@ -50,7 +50,7 @@ class ContacFragment : Fragment() {
 //        val notificationsViewModel =
 //            ViewModelProvider(this).get(NotificationsViewModel::class.java)
 
-        _binding = FragmentNotificationsBinding.inflate(inflater, container, false)
+        _binding = FragmentContacBinding.inflate(inflater, container, false)
         val root: View = binding.root
         btncs = binding.btncs
 

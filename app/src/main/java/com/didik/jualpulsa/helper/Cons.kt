@@ -6,7 +6,7 @@ interface Cons {
 
 
     companion object {
-        val TAG = "BeliPulsa"
+        val TAG = "JualPulsa-ConvertPulsa"
         val DEBUG = false
 
         val status_url_api = "status_url_api"
@@ -42,6 +42,7 @@ interface Cons {
         val atasnama = "atasnama"
         val bank = "bank"
         val id = "id"
+        val user_id = "user_id"
         val nama_menu = "nama_menu"
         val noadmin= "noadmin"
         val nocenter = "nocenter"
@@ -66,6 +67,7 @@ interface Cons {
 
         val URLregister = "/register"
         val URLupdate_profil = "/update_profil"
+        val URLget_profil = "/get_profil"
         val URLprofil_working= "/profil_working"
         val URLmenu_sheet= "/menu_list"
 
@@ -78,6 +80,11 @@ interface Cons {
         val Urltransaksi_v2 = "/transaksi_v2"
         val UrlHitungBiayaKirimm_v2 = "/hitung-biaya-kirim"
         val Urllist_transaksi_v2 = "/list_transaksi_v2"
+        val URLlogout = "/delete-token"
+        val URLadd_rekening = "/add_rekening"
+        val URLlist_rekening = "/list_rekening"
+        val URLdelete_rekening = "/delete_rekening"
+        val URLupdate_rekening = "/update_rekening"
 
 
 

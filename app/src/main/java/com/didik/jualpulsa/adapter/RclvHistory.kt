@@ -69,6 +69,7 @@ class RclvHistory(val context: Context, var listUser: List<ResponseListTrxV2.Dat
             val intent = Intent(context, DetailHistoryActivity::class.java)
             if (user != null) {
                 intent.putExtra(Cons.id, user.id)
+                intent.putExtra(Cons.user_id, user.user_id)
                 intent.putExtra(Cons.atasnama, user.atasnama)
                 intent.putExtra(Cons.bank, user.bank)
                 intent.putExtra(Cons.nominal, user.nominal)

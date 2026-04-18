@@ -52,11 +52,11 @@ class HistoryNewFragment : Fragment() {
     private fun loadHistory() {
         val token = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.TOKEN, "")
         progressDialog?.show()
-        See.log("Device id "+MyUtil.getDeviceId(binding.root.context))
+       val userId = MyUtil.getPreferencesUtil(requireContext()).getString("user_id", "") ?: ""
         val url = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.base_url,"")
         AndroidNetworking.post(url+Cons.Urllist_transaksi_v2)
             .addHeaders(Cons.AUTHORIZATION, token)
-            .addBodyParameter(Cons.DEVICE,MyUtil.getDeviceId(binding.root.context))
+            .addBodyParameter(Cons.user_id,userId)
             .setPriority(Priority.HIGH)
             .build()
             .getAsJSONObject(object : JSONObjectRequestListener {

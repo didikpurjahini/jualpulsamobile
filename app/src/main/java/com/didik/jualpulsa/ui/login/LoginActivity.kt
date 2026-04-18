@@ -84,7 +84,7 @@ class LoginActivity : AppCompatActivity() {
                     val user = auth.currentUser
                     user?.let {
 
-                        sendUserDataToServer(it.photoUrl?.toString() ?: "", it.displayName ?: "", it.email ?: "")
+                        sendUserDataToServer(it.displayName ?: "", it.email ?: "")
                     }
                 } else {
                     binding.progressBar.visibility = View.GONE
@@ -94,7 +94,7 @@ class LoginActivity : AppCompatActivity() {
             }
     }
 
-    private fun sendUserDataToServer(foto: String, name: String, email: String) {
+    private fun sendUserDataToServer( name: String, email: String) {
         val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url, Cons.BASE_URL)
         val token = MyUtil.getPreferencesUtil(this).getString(Cons.TOKEN, "")
         val device = android.os.Build.MODEL
@@ -105,17 +105,20 @@ class LoginActivity : AppCompatActivity() {
             .addBodyParameter(Cons.name, name)
             .addBodyParameter(Cons.email, email)
             .addBodyParameter(Cons.DEVICE, device)
-            .addBodyParameter(Cons.foto, foto)
             .setPriority(Priority.MEDIUM)
             .build()
             .getAsJSONObject(object : JSONObjectRequestListener {
                 override fun onResponse(response: JSONObject?) {
                     See.log("Register Response: $response")
                     if (response != null && response.optInt(Cons.API_STATUS) == 1) {
-                        // Simpan ID user dari server jika diperlukan untuk update_profil nanti
-                        val userId = response.optString("id")
-                        MyUtil.savePreferencesUtil(this@LoginActivity, "user_id", userId)
-                        
+                        // Ambil objek "data" terlebih dahulu
+                        val dataObj = response.optJSONObject("data")
+                        // Ambil "id" dari dalam dataObj
+                        val userId = dataObj?.optString("id") ?: ""
+
+                        MyUtil.savePreferencesUtil(this@LoginActivity, Cons.user_id, userId)
+
+
                         proceedToMain()
                     } else {
                         // Jika register gagal (misal email sudah ada), coba update_profil atau langsung masuk

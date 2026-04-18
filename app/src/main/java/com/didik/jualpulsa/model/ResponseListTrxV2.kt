@@ -7,6 +7,7 @@ data class ResponseListTrxV2(
 ) {
     data class Data(
         val atasnama: String,
+        val user_id: String,
         val bank: String,
         val create_add: String,
         val created_at: String,

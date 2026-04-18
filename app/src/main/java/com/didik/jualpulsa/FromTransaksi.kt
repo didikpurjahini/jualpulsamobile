@@ -23,17 +23,21 @@ import com.didik.jualpulsa.helper.MyUtil
 import com.didik.jualpulsa.helper.MyUtil.Companion.getPreferencesUtil
 import com.didik.jualpulsa.helper.MyUtil.Companion.numberToCurrency
 import com.didik.jualpulsa.helper.See
+import com.didik.jualpulsa.model.Rekening
 import com.didik.jualpulsa.model.ResponseHitungAturanKirim
 import com.didik.jualpulsa.model.ResponseRatePayAdmin
+import com.didik.jualpulsa.model.ResponseRekening
 import com.didik.jualpulsa.model.ResponseTransaksiNew
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.gson.Gson
+import com.tiper.MaterialSpinner
 import org.json.JSONObject
 import java.net.URLEncoder
 
 class FromTransaksi : AppCompatActivity() {
     lateinit var adapterSpinnerSatuan: ArrayAdapter<String>
     var listSatuan = mutableListOf<String>()
+    var listRekening = mutableListOf<Rekening>()
     var id = 0
 
     var no_admin = ""
@@ -64,15 +68,9 @@ class FromTransaksi : AppCompatActivity() {
         See.Companion.log("menu aktif $menu")
 
         progressDialog = MyUtil.progressDialog(this)
-//        progressDialog!!.setTitle("Proses")
-//        progressDialog!!.setMessage("Mohon Menunggu...")
-//        progressDialog!!.setProgressStyle(ProgressDialog.STYLE_SPINNER)
-//        progressDialog!!.setCancelable(false)
-//        progressDialog!!.isIndeterminate = true
 
         loadRateId(id)
-
-
+        loadListRekening()
 
         adapterSpinnerSatuan = ArrayAdapter(
             this,
@@ -81,6 +79,17 @@ class FromTransaksi : AppCompatActivity() {
         )
 
         binding.spnBank.adapter = adapterSpinnerSatuan
+        binding.spnBank.onItemSelectedListener = object : MaterialSpinner.OnItemSelectedListener {
+            override fun onItemSelected(parent: MaterialSpinner, view: View?, position: Int, id: Long) {
+                if (position != -1 && listRekening.isNotEmpty()) {
+                    val selectedRek = listRekening[position]
+
+                }
+            }
+
+            override fun onNothingSelected(parent: MaterialSpinner) {
+            }
+        }
 
         binding.Etnominal.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
@@ -159,10 +168,6 @@ class FromTransaksi : AppCompatActivity() {
 
 
             when {
-//                spnSatuan. -> {
-//                    See.toast(this, "Pilihan bank Belum dipilih")
-//                    return@setOnClickListener
-//                }
                 binding.Etnominal.text.toString().isEmpty() -> {
                     binding.Etnominal.error = "Harus diisi"
                     return@setOnClickListener
@@ -170,16 +175,6 @@ class FromTransaksi : AppCompatActivity() {
 
                 binding.EtNoPengirim.editText?.editableText.toString().isEmpty() -> {
                     binding.EtNoPengirim.error = "Harus diisi"
-                    return@setOnClickListener
-                }
-
-                binding.EtnoRekening.editText?.editableText.toString().isEmpty() -> {
-                    binding.EtnoRekening.error = "Harus diisi"
-                    return@setOnClickListener
-                }
-
-                binding.EtAtasNama.editText?.editableText.toString().isEmpty() -> {
-                    binding.EtAtasNama.error = "harus di isi"
                     return@setOnClickListener
                 }
 
@@ -198,6 +193,51 @@ class FromTransaksi : AppCompatActivity() {
         }
 
 
+    }
+
+    private fun loadListRekening() {
+        val token = getPreferencesUtil(this).getString(Cons.TOKEN, "")
+        val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url, "")
+        val userId = getPreferencesUtil(this).getString(Cons.user_id, "")
+
+        AndroidNetworking.post(url + Cons.URLlist_rekening)
+            .addHeaders(Cons.AUTHORIZATION, token)
+            .addBodyParameter("id_users_tb", userId)
+            .setPriority(Priority.HIGH)
+            .build()
+            .getAsJSONObject(object : JSONObjectRequestListener {
+                override fun onResponse(response: JSONObject?) {
+                    val respon = response?.toString()
+                    See.log("response list rekening: $respon")
+                    val json = JSONObject(respon)
+                    val apiStatus = json.getInt(Cons.API_STATUS)
+                    if (apiStatus == Cons.INT_STATUS) {
+                        val res = Gson().fromJson(respon, ResponseRekening::class.java)
+                        listRekening.clear()
+                        listSatuan.clear()
+                        listRekening.addAll(res.data)
+                        
+                        listRekening.forEach {
+                            val formattedCost = try {
+                                numberToCurrency(it.paymentTbCostPay.toInt())
+                            } catch (e: Exception) {
+                                it.paymentTbCostPay
+                            }
+                            listSatuan.add("${it.paymentTbNamePay} - $formattedCost \n||NoRek. ${it.noRekening} \n||AtasNama${it.namaRekening} \n")
+                        }
+                        adapterSpinnerSatuan.notifyDataSetChanged()
+                        
+                        // Set default values if list is not empty
+                        if (listRekening.isNotEmpty()) {
+                            binding.spnBank.selection = 0
+                        }
+                    }
+                }
+
+                override fun onError(anError: ANError?) {
+                    See.log("onError listRekening: ${anError?.errorBody}")
+                }
+            })
     }
 
     private fun sendAturanKirim() {
@@ -338,25 +378,37 @@ class FromTransaksi : AppCompatActivity() {
     }
 
     private fun sendDataTransaksi(tipe: Int) {
-        var bank = binding.spnBank.selectedItem as String
+        var bank = ""
+        var noRek = ""
+        var atasNama = ""
+
+        if (listRekening.isNotEmpty()) {
+            val selectedPos = binding.spnBank.selection
+            val pos = if (selectedPos != -1 && selectedPos < listRekening.size) selectedPos else 0
+            val selectedRek = listRekening[pos]
+            bank = selectedRek.paymentTbNamePay
+            noRek = selectedRek.noRekening
+            atasNama = selectedRek.namaRekening
+        } else {
+            bank = binding.spnBank.selectedItem?.toString() ?: ""
+        }
+
         progressDialog?.show()
         val token = getPreferencesUtil(this).getString(Cons.TOKEN, "")
-        val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url,"")
-        AndroidNetworking.post(url+Cons.Urltransaksi_v2)
+        val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url, "")
+        val user_id = MyUtil.getPreferencesUtil(this).getString(Cons.user_id, "").toString()
+        AndroidNetworking.post(url + Cons.Urltransaksi_v2)
             .addHeaders(Cons.AUTHORIZATION, token)
-            .addBodyParameter("device", MyUtil.getDeviceId(this))
+            .addBodyParameter(Cons.user_id, user_id)
             .addBodyParameter("provider", id.toString())
             .addBodyParameter("nohp", "${binding.EtNoPengirim.editText?.editableText.toString()}")
             .addBodyParameter("nominal", "${binding.Etnominal.text}")
             .addBodyParameter("rate", "$rate")
             .addBodyParameter("transfer", "$result_bagi")
+            .addBodyParameter("tipe", tipe.toString())
             .addBodyParameter("bank", "$bank")
-            .addBodyParameter("tipe",tipe.toString())
-            .addBodyParameter(
-                "norekening",
-                "${binding.EtnoRekening.editText?.editableText.toString()}"
-            )
-            .addBodyParameter("atasnama", "${binding.EtAtasNama.editText?.editableText.toString()}")
+            .addBodyParameter("norekening", noRek)
+            .addBodyParameter("atasnama", atasNama)
             .addBodyParameter("noadmin", no_admin)
             .addBodyParameter("status", "PENDING")
             .setPriority(Priority.HIGH)
@@ -380,8 +432,8 @@ class FromTransaksi : AppCompatActivity() {
                                             "Provider : $menu \n" +
                                             "Nomor Pengirim : ${binding.EtNoPengirim.editText?.editableText.toString()} \n" +
                                             "Bank : $bank \n" +
-                                            "NoRek : ${binding.EtnoRekening.editText?.editableText.toString()} \n" +
-                                            "Atas Nama : ${binding.EtAtasNama.editText?.editableText.toString()}"
+                                            "NoRek : $noRek \n" +
+                                            "Atas Nama : $atasNama"
                                 )
                              onBackPressed()
 
@@ -401,8 +453,8 @@ class FromTransaksi : AppCompatActivity() {
                                         "Provider : $menu \n" +
                                         "Nomor Pengirim : ${binding.EtNoPengirim.editText?.editableText.toString()} \n" +
                                         "Bank : $bank \n" +
-                                        "NoRek : ${binding.EtnoRekening.editText?.editableText.toString()} \n" +
-                                        "Atas Nama : ${binding.EtAtasNama.editText?.editableText.toString()}"
+                                        "NoRek : $noRek \n" +
+                                        "Atas Nama : $atasNama"
                             )
                             onBackPressed()
 
@@ -485,14 +537,6 @@ class FromTransaksi : AppCompatActivity() {
 
                                 }
                             }
-                            val dataPay = data.payment
-                            listSatuan.clear()
-                            dataPay?.forEach {
-                                if (it != null) {
-                                    listSatuan.add(it.name_pay + " - " + it.cost_pay)
-                                }
-                            }
-
                         }
                     } else {
                         See.toast(
@@ -550,6 +594,7 @@ class FromTransaksi : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         loadRateId(id)
+        loadListRekening()
     }
 
 

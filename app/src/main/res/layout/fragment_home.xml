@@ -8,30 +8,13 @@
     tools:context=".ui.home.HomeFragment">
 
     <com.google.android.material.card.MaterialCardView
-        android:id="@+id/card_slider"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_100sdp"
-        android:layout_marginLeft="@dimen/_10sdp"
-        android:layout_marginTop="@dimen/_10sdp"
-        android:layout_marginRight="@dimen/_10sdp"
-        app:cardCornerRadius="25dp"
-        app:cardElevation="7dp">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/Rv_slider"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_100sdp"
-            android:elevation="@dimen/_7sdp" />
-    </com.google.android.material.card.MaterialCardView>
-
-    <com.google.android.material.card.MaterialCardView
 
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/_10sdp"
         android:layout_marginTop="@dimen/_10sdp"
         android:layout_marginRight="@dimen/_10sdp"
-        app:cardCornerRadius="25dp"
+
         app:cardElevation="7dp">
 
         <LinearLayout
@@ -60,6 +43,25 @@
 
     </com.google.android.material.card.MaterialCardView>
 
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_slider"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_100sdp"
+        android:layout_marginLeft="@dimen/_10sdp"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:layout_marginRight="@dimen/_10sdp"
+        app:cardCornerRadius="25dp"
+        app:cardElevation="7dp">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/Rv_slider"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_100sdp"
+            android:elevation="@dimen/_2sdp" />
+    </com.google.android.material.card.MaterialCardView>
+
+
     <com.google.android.material.card.MaterialCardView
 
         android:layout_width="match_parent"
@@ -67,7 +69,6 @@
         android:layout_marginLeft="@dimen/_10sdp"
         android:layout_marginTop="@dimen/_10sdp"
         android:layout_marginRight="@dimen/_10sdp"
-        app:cardCornerRadius="25dp"
         app:cardElevation="7dp">
 
         <LinearLayout
@@ -87,7 +88,15 @@
         </LinearLayout>
 
     </com.google.android.material.card.MaterialCardView>
-
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="@string/title_pilihan_jual_pulsa"
+    android:textSize="@dimen/_12sdp"
+    android:layout_marginTop="@dimen/_10sdp"
+    android:layout_marginLeft="@dimen/_10sdp"
+    android:textStyle="bold"
+    android:textColor="@color/black"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/RvMenuHome"

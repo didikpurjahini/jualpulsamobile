@@ -23,11 +23,11 @@
 
 
     <item
-        android:id="@+id/navigation_notifications"
+        android:id="@+id/navigation_contac"
         android:icon="@drawable/ic_baseline_contact_phone_24"
         android:title="@string/title_contact" />
     <item
-        android:id="@+id/navigation_dashboard"
+        android:id="@+id/navigation_profil"
         android:icon="@drawable/outline_account_circle_24"
         android:title="@string/title_profil" />
 

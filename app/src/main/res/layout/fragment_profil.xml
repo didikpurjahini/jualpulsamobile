@@ -3,8 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#F5F5F5">
+    android:background="@drawable/gradient"
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -37,7 +37,7 @@
                         android:layout_height="match_parent"
                         android:padding="2dp"
                         android:src="@drawable/outline_account_circle_24"
-                        app:strokeColor="@color/purple_500"
+                        app:strokeColor="@color/colorPrimary"
                         app:strokeWidth="2dp" />
 
                     <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -49,7 +49,7 @@
                         app:fabCustomSize="32dp"
                         app:srcCompat="@android:drawable/ic_menu_camera"
                         app:tint="@color/white"
-                        app:backgroundTint="@color/purple_500"/>
+                        app:backgroundTint="@color/colorPrimary"/>
                 </RelativeLayout>
 
                 <LinearLayout
@@ -74,7 +74,7 @@
                         android:layout_height="20dp"
                         android:layout_marginStart="8dp"
                         android:src="@android:drawable/ic_menu_edit"
-                        app:tint="@color/purple_500" />
+                        app:tint="@color/colorPrimary" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -95,6 +95,7 @@
                         android:id="@+id/btnEditEmail"
                         android:layout_width="16dp"
                         android:layout_height="16dp"
+                        android:visibility="invisible"
                         android:layout_marginStart="8dp"
                         android:src="@android:drawable/ic_menu_edit"
                         app:tint="@android:color/darker_gray" />
@@ -137,7 +138,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:src="@drawable/ic_baseline_contact_phone_24"
-                        app:tint="@color/purple_500" />
+                        app:tint="@color/colorPrimary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -160,6 +161,14 @@
                             android:textColor="@color/black"
                             android:textSize="16sp" />
                     </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/btnEditPhone"
+                        android:layout_width="@dimen/_20sdp"
+                        android:layout_height="@dimen/_20sdp"
+                        android:layout_marginStart="8dp"
+                        android:src="@android:drawable/ic_menu_edit"
+                        app:tint="@android:color/darker_gray" />
                 </LinearLayout>
 
                 <View
@@ -170,7 +179,7 @@
 
                 <!-- REKENING -->
                 <LinearLayout
-                    android:id="@+id/Llrekening"
+                    android:id="@+id/llrekening"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
@@ -181,7 +190,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:src="@drawable/outline_account_balance_wallet_24"
-                        app:tint="@color/purple_500" />
+                        app:tint="@color/colorPrimary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -196,13 +205,6 @@
                             android:text="Rekening Bank"
                             android:textSize="12sp" />
 
-                        <TextView
-                            android:id="@+id/tvBankAccount"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="BCA - 1234567890"
-                            android:textColor="@color/black"
-                            android:textSize="16sp" />
                     </LinearLayout>
                 </LinearLayout>
 
