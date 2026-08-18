@@ -23,4 +23,5 @@
     <string name="title_profil">Profil</string>
     <string name="default_web_client_id">596050973479-xxxxxxxxxxxxxxxx.apps.googleusercontent.com</string>
     <string name="title_pilihan_jual_pulsa">Pilihan Jual Pulsa</string>
+    <string name="welcome">Selamat Datang di Jual Pulsa</string>
 </resources>
