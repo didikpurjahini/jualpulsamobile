@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- KIRI -->
     <item
         android:id="@+id/navigation_home"
         android:icon="@drawable/ic_home_black_24dp"
@@ -11,14 +12,23 @@
         android:icon="@drawable/baseline_work_history_24"
         android:title="@string/title_history" />
 
+    <!-- TENGAH KOSONG (UNTUK FAB) -->
     <item
-        android:id="@+id/navigation_dashboard"
-        android:icon="@drawable/ic_dashboard_black_24dp"
-        android:title="@string/title_rate" />
+        android:id="@+id/menu_empty"
+        android:icon="@android:color/transparent"
+        android:title=""
+        android:enabled="false" />
+
+    <!-- KANAN -->
+
 
     <item
-        android:id="@+id/navigation_notifications"
+        android:id="@+id/navigation_contac"
         android:icon="@drawable/ic_baseline_contact_phone_24"
         android:title="@string/title_contact" />
+    <item
+        android:id="@+id/navigation_profil"
+        android:icon="@drawable/outline_account_circle_24"
+        android:title="@string/title_profil" />
 
 </menu>

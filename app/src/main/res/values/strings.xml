@@ -1,10 +1,10 @@
 <resources>
-    <string name="app_name">Beli pulsa</string>
+    <string name="app_name">Jual Pulsa - Convert Pulsa</string>
     <string name="title_activity_main">MainActivity</string>
     <string name="title_home">Home</string>
-    <string name="title_history">History Transaksi</string>
+    <string name="title_history">Transaksi</string>
     <string name="title_rate">Informasi Rate</string>
-    <string name="title_contact">Kontak Kami</string>
+    <string name="title_contact">Kontak</string>
     <string name="warning">Berbagai pilihan cara untuk berkomunikasi didukung dengan CS kami yang selalu online. Hubungi kami sekarang juga.</string>
     <string name="labelIsiForm">Mohon Isi Form dibawah ini.</string>
     <string name="label_nominal">Nominal Pulsa</string>
@@ -19,4 +19,8 @@
     <string name="label_sample">"Berupa screenshot SMS/Notifikasi diaplikasi "</string>
     <string name="warning_transfer">"* Jika anda memilih trx via aplikasi proses akan lebih cepat. "</string>
     <string name="warning_label">Peringatan</string>
+    <string name="pilih_provider">Pilih Provider</string>
+    <string name="title_profil">Profil</string>
+    <string name="default_web_client_id">596050973479-xxxxxxxxxxxxxxxx.apps.googleusercontent.com</string>
+    <string name="title_pilihan_jual_pulsa">Pilihan Jual Pulsa</string>
 </resources>
