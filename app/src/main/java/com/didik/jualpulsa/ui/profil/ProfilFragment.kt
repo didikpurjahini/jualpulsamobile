@@ -7,14 +7,20 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import android.text.InputType
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
@@ -25,12 +31,14 @@ import com.androidnetworking.common.Priority
 import com.androidnetworking.error.ANError
 import com.androidnetworking.interfaces.JSONObjectRequestListener
 import com.bumptech.glide.Glide
+import com.didik.jualpulsa.BuildConfig
 import com.didik.jualpulsa.R
 import com.didik.jualpulsa.databinding.FragmentProfilBinding
 import com.didik.jualpulsa.helper.Cons
 import com.didik.jualpulsa.helper.MyUtil
 import com.didik.jualpulsa.helper.See
 import com.didik.jualpulsa.ui.rekening.RekeningActivity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -67,8 +75,65 @@ class ProfilFragment : Fragment() {
         progressDialog = MyUtil.progressDialog(requireContext())
         userId = MyUtil.getPreferencesUtil(requireContext()).getString("user_id", "") ?: ""
 //        userId = "7"
+        binding.tvVersion.text = getString(R.string.app_name) + " Ver. " + BuildConfig.VERSION_NAME
+
 
         getProfil()
+
+
+
+        binding.imgProfile.setOnClickListener {
+            val context = requireContext()
+            val density = resources.displayMetrics.density
+            val padding = (16 * density).toInt()
+
+            val imageView = ImageView(context).apply {
+                setImageDrawable(binding.imgProfile.drawable)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                adjustViewBounds = true
+                minimumHeight = (200 * density).toInt()
+                maxHeight = (420 * density).toInt()
+            }
+
+            val imageContainer = FrameLayout(context).apply {
+                setPadding(padding, padding, padding, padding)
+                addView(
+                    imageView,
+                    FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        Gravity.CENTER
+                    )
+                )
+            }
+
+            val dialog = MaterialAlertDialogBuilder(context)
+                .setTitle("Foto Profil")
+                .setView(imageContainer)
+                .setPositiveButton("Tutup", null)
+                .create()
+
+            dialog.setOnShowListener {
+                dialog.window?.setBackgroundDrawable(
+                    GradientDrawable().apply {
+                        setColor(
+                            ContextCompat.getColor(context, R.color.white)
+                        )
+                        cornerRadius = 20 * density
+                    }
+                )
+
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
+                    setTextColor(
+                        ContextCompat.getColor(context, R.color.colorPrimary)
+                    )
+                }
+            }
+
+            dialog.show()
+        }
+
+
 
         // Fitur Edit Foto
         binding.btnEditPhoto.setOnClickListener {
@@ -81,7 +146,7 @@ class ProfilFragment : Fragment() {
 
         // Fitur Edit Nama
         binding.btnEditName.setOnClickListener {
-            showEditDialog("Nama Lengkap", binding.tvFullName.text.toString()) { newValue ->
+            showEditDialog("Nama Lengkap", binding.tvFullName.text.toString(),inputType = InputType.TYPE_CLASS_TEXT) { newValue ->
                 updateProfil(name = newValue)
             }
         }
@@ -93,7 +158,7 @@ class ProfilFragment : Fragment() {
             }
         }
         binding.btnEditPhone.setOnClickListener {
-            showEditDialog("Telp", binding.tvPhone.text.toString()) { newValue ->
+            showEditDialog("Telp", binding.tvPhone.text.toString(),inputType = InputType.TYPE_CLASS_NUMBER) { newValue ->
                 updateProfil(telp = newValue)
             }
         }
@@ -268,19 +333,81 @@ class ProfilFragment : Fragment() {
         return file
     }
 
-    private fun showEditDialog(title: String, currentValue: String, onSave: (String) -> Unit) {
-        val editText = EditText(requireContext())
-        editText.setText(currentValue)
-        AlertDialog.Builder(requireContext())
-            .setTitle("Ubah $title")
-            .setView(editText)
-            .setPositiveButton("Simpan") { _, _ ->
-                val newValue = editText.text.toString()
-                if (newValue.isNotEmpty()) onSave(newValue)
+
+
+    private fun showEditDialog(
+        title: String,
+        currentValue: String,
+        inputType: Int = InputType.TYPE_CLASS_TEXT,
+        onSave: (String) -> Unit
+    ) {
+        val context = requireContext()
+
+        val editText = EditText(context).apply {
+            setText(currentValue)
+            setTextColor(ContextCompat.getColor(context, R.color.colorPrimaryDark))
+            setHintTextColor(ContextCompat.getColor(context, R.color.colorPrimary))
+            textSize = 16f
+            setPadding(40, 32, 40, 32)
+            hint = "Masukkan $title"
+            this.inputType = inputType
+
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 16f
+                setColor(ContextCompat.getColor(context, R.color.white))
+                setStroke(
+                    2,
+                    ContextCompat.getColor(context, R.color.colorPrimary)
+                )
             }
+        }
+
+        val container = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 12, 24, 8)
+            addView(
+                editText,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("Ubah $title")
+            .setView(container)
+            .setPositiveButton("Simpan", null)
             .setNegativeButton("Batal", null)
-            .show()
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val newValue = editText.text.toString().trim()
+
+                when {
+                    newValue.isEmpty() -> {
+                        editText.error = "$title tidak boleh kosong"
+                    }
+
+                    inputType == InputType.TYPE_CLASS_NUMBER &&
+                            newValue.toIntOrNull() == null -> {
+                        editText.error = "Masukkan angka yang valid"
+                    }
+
+                    else -> {
+                        onSave(newValue)
+                        dialog.dismiss()
+                    }
+                }
+            }
+        }
+
+        dialog.show()
     }
+
+
 
     override fun onDestroyView() {
         super.onDestroyView()

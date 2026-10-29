@@ -4,12 +4,15 @@ import android.app.Dialog
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.androidnetworking.AndroidNetworking
 import com.androidnetworking.common.Priority
 import com.androidnetworking.error.ANError
 import com.androidnetworking.interfaces.JSONObjectRequestListener
+import com.didik.jualpulsa.R
 import com.didik.jualpulsa.adapter.RclvRekening
 import com.didik.jualpulsa.databinding.ActivityRekeningBinding
 import com.didik.jualpulsa.databinding.DialogAddRekeningBinding
@@ -128,48 +131,132 @@ class RekeningActivity : AppCompatActivity() {
     }
 
     private fun showAddRekeningDialog() {
+        selectedPaymentId = -1
+
         val dialogBinding = DialogAddRekeningBinding.inflate(layoutInflater)
         loadPaymentList(dialogBinding)
 
-        MaterialAlertDialogBuilder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle("Tambah Rekening Baru")
             .setView(dialogBinding.root)
-            .setPositiveButton("Simpan") { _, _ ->
-                val accNumber = dialogBinding.etAccountNumber.text.toString()
-                val accHolder = dialogBinding.etAccountHolder.text.toString()
+            .setPositiveButton("Simpan", null)
+            .setNegativeButton("Batal", null)
+            .create()
 
-                if (selectedPaymentId != -1 && accNumber.isNotEmpty() && accHolder.isNotEmpty()) {
-                    addRekening(selectedPaymentId, accNumber, accHolder)
-                } else {
-                    See.toast(this, "Mohon lengkapi semua data")
+        dialog.setOnShowListener {
+            val btnSimpan = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            val btnBatal = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+
+            btnSimpan.setTextColor(
+                ContextCompat.getColor(this, R.color.colorPrimary)
+            )
+            btnBatal.setTextColor(
+                ContextCompat.getColor(this, R.color.colorPrimaryDark)
+            )
+
+            btnSimpan.setOnClickListener {
+                val accNumber =
+                    dialogBinding.etAccountNumber.text.toString().trim()
+                val accHolder =
+                    dialogBinding.etAccountHolder.text.toString().trim()
+
+                when {
+                    selectedPaymentId == -1 -> {
+                        See.toast(this, "Silakan pilih bank atau metode pembayaran")
+                    }
+
+                    accNumber.isEmpty() -> {
+                        dialogBinding.etAccountNumber.error =
+                            "Nomor rekening wajib diisi"
+                        dialogBinding.etAccountNumber.requestFocus()
+                    }
+
+                    accHolder.isEmpty() -> {
+                        dialogBinding.etAccountHolder.error =
+                            "Nama pemilik rekening wajib diisi"
+                        dialogBinding.etAccountHolder.requestFocus()
+                    }
+
+                    else -> {
+                        addRekening(
+                            selectedPaymentId,
+                            accNumber,
+                            accHolder
+                        )
+                        dialog.dismiss()
+                    }
                 }
             }
-            .setNegativeButton("Batal", null)
-            .show()
+        }
+
+        dialog.show()
     }
 
     private fun showEditRekeningDialog(rekening: Rekening) {
+        selectedPaymentId = rekening.idPaymentTb
+
         val dialogBinding = DialogAddRekeningBinding.inflate(layoutInflater)
+
         dialogBinding.etAccountNumber.setText(rekening.noRekening)
         dialogBinding.etAccountHolder.setText(rekening.namaRekening)
 
         loadPaymentList(dialogBinding, rekening.idPaymentTb)
 
-        MaterialAlertDialogBuilder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle("Edit Rekening")
             .setView(dialogBinding.root)
-            .setPositiveButton("Update") { _, _ ->
-                val accNumber = dialogBinding.etAccountNumber.text.toString()
-                val accHolder = dialogBinding.etAccountHolder.text.toString()
+            .setPositiveButton("Update", null)
+            .setNegativeButton("Batal", null)
+            .create()
 
-                if (selectedPaymentId != -1 && accNumber.isNotEmpty() && accHolder.isNotEmpty()) {
-                    updateRekening(rekening.id, selectedPaymentId, accNumber, accHolder)
-                } else {
-                    See.toast(this, "Mohon lengkapi semua data")
+        dialog.setOnShowListener {
+            val btnUpdate = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            val btnBatal = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+
+            btnUpdate.setTextColor(
+                ContextCompat.getColor(this, R.color.colorPrimary)
+            )
+            btnBatal.setTextColor(
+                ContextCompat.getColor(this, R.color.colorPrimaryDark)
+            )
+
+            btnUpdate.setOnClickListener {
+                val accNumber =
+                    dialogBinding.etAccountNumber.text.toString().trim()
+                val accHolder =
+                    dialogBinding.etAccountHolder.text.toString().trim()
+
+                when {
+                    selectedPaymentId == -1 -> {
+                        See.toast(this, "Silakan pilih bank atau metode pembayaran")
+                    }
+
+                    accNumber.isEmpty() -> {
+                        dialogBinding.etAccountNumber.error =
+                            "Nomor rekening wajib diisi"
+                        dialogBinding.etAccountNumber.requestFocus()
+                    }
+
+                    accHolder.isEmpty() -> {
+                        dialogBinding.etAccountHolder.error =
+                            "Nama pemilik rekening wajib diisi"
+                        dialogBinding.etAccountHolder.requestFocus()
+                    }
+
+                    else -> {
+                        updateRekening(
+                            rekening.id,
+                            selectedPaymentId,
+                            accNumber,
+                            accHolder
+                        )
+                        dialog.dismiss()
+                    }
                 }
             }
-            .setNegativeButton("Batal", null)
-            .show()
+        }
+
+        dialog.show()
     }
 
     private fun loadPaymentList(dialogBinding: DialogAddRekeningBinding, initialId: Int? = null) {

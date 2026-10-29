@@ -1,5 +1,6 @@
 package com.didik.jualpulsa
 
+import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.Intent
 import android.net.Uri
@@ -28,6 +29,7 @@ import com.didik.jualpulsa.model.ResponseHitungAturanKirim
 import com.didik.jualpulsa.model.ResponseRatePayAdmin
 import com.didik.jualpulsa.model.ResponseRekening
 import com.didik.jualpulsa.model.ResponseTransaksiNew
+import com.didik.jualpulsa.ui.rekening.RekeningActivity
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.gson.Gson
 import com.tiper.MaterialSpinner
@@ -197,8 +199,9 @@ class FromTransaksi : AppCompatActivity() {
 
     private fun loadListRekening() {
         val token = getPreferencesUtil(this).getString(Cons.TOKEN, "")
-        val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url, "")
+        val url = getPreferencesUtil(this).getString(Cons.base_url, "")
         val userId = getPreferencesUtil(this).getString(Cons.user_id, "")
+
 
         AndroidNetworking.post(url + Cons.URLlist_rekening)
             .addHeaders(Cons.AUTHORIZATION, token)
@@ -207,30 +210,59 @@ class FromTransaksi : AppCompatActivity() {
             .build()
             .getAsJSONObject(object : JSONObjectRequestListener {
                 override fun onResponse(response: JSONObject?) {
-                    val respon = response?.toString()
-                    See.log("response list rekening: $respon")
-                    val json = JSONObject(respon)
-                    val apiStatus = json.getInt(Cons.API_STATUS)
+                    if (response == null) return
+
+                    See.log("response list rekening: $response")
+
+                    val apiStatus = response.optInt(Cons.API_STATUS, 0)
+
                     if (apiStatus == Cons.INT_STATUS) {
-                        val res = Gson().fromJson(respon, ResponseRekening::class.java)
+                        val res = Gson().fromJson(
+                            response.toString(),
+                            ResponseRekening::class.java
+                        )
+
                         listRekening.clear()
                         listSatuan.clear()
+
+                        if (res.data.isNullOrEmpty()) {
+                            See.toast(
+                                this@FromTransaksi,
+                                "Silahkan buat rekening anda terlebih dahulu"
+                            )
+
+                            startActivity(
+                                Intent(
+                                    this@FromTransaksi,
+                                    RekeningActivity::class.java
+                                )
+                            )
+                            return
+                        }
+
                         listRekening.addAll(res.data)
-                        
+
                         listRekening.forEach {
                             val formattedCost = try {
                                 numberToCurrency(it.paymentTbCostPay.toInt())
                             } catch (e: Exception) {
                                 it.paymentTbCostPay
                             }
-                            listSatuan.add("${it.paymentTbNamePay} - $formattedCost \n||NoRek. ${it.noRekening} \n||AtasNama${it.namaRekening} \n")
+
+                            listSatuan.add(
+                                "${it.paymentTbNamePay} - $formattedCost\n" +
+                                        "NoRek. ${it.noRekening}\n" +
+                                        "Atas Nama: ${it.namaRekening}"
+                            )
                         }
+
                         adapterSpinnerSatuan.notifyDataSetChanged()
-                        
-                        // Set default values if list is not empty
                         if (listRekening.isNotEmpty()) {
                             binding.spnBank.selection = 0
                         }
+
+                    } else {
+                        See.log("API list rekening status tidak berhasil: $response")
                     }
                 }
 
@@ -598,6 +630,7 @@ class FromTransaksi : AppCompatActivity() {
     }
 
 
+    @SuppressLint("GestureBackNavigation")
     override fun onBackPressed() {
         super.onBackPressed()
         finish()

@@ -228,5 +228,15 @@
             app:iconTint="@android:color/holo_red_dark"
             app:rippleColor="#20FF0000" />
 
+        <TextView
+            android:id="@+id/tvVersion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_5sdp"
+            android:layout_marginBottom="@dimen/_10sdp"
+            android:gravity="center"
+            android:text="@string/app_name"
+            android:textColor="@color/colorPrimary" />
+
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

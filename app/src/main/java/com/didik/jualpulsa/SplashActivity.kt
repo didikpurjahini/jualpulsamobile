@@ -31,7 +31,7 @@ class SplashActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySplashBinding.inflate(layoutInflater)
-       // supportActionBar?.hide()
+       supportActionBar?.hide()
         setContentView(binding.root)
         AndroidNetworking.initialize(applicationContext)
         dialog = MyUtil.progressDialog(binding.root.context)

@@ -6,6 +6,7 @@ interface Cons {
 
 
     companion object {
+
         val TAG = "JualPulsa-ConvertPulsa"
         val DEBUG = true
 
@@ -17,6 +18,7 @@ interface Cons {
         val BASE_URL_IMAGE = "http://belipulsadigital.com/public/"
 
         val API_STATUS = "api_status"
+        val data = "data"
         val ACTIVE = "active"
         val NONACTIVE = "nonactive"
         val ONLINE = "online"
