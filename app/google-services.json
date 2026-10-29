@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "596050973479-g0j5fel9fatgl226itgc1g81076tcr2l.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.didik.jualpulsa",
+            "certificate_hash": "a2551ebbdb7084746351e22c104fd0dcab97da93"
+          }
+        },
+        {
           "client_id": "596050973479-lrfvsksoai30fas53ibuf3g4jf9a2gbv.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

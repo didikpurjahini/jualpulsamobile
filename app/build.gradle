@@ -5,16 +5,16 @@ plugins {
 }
 
 android {
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.didik.jualpulsa"
         minSdk 24
-        targetSdk 34
-        versionCode 8
-        versionName "0.8"
+        targetSdk 36
+        versionCode 4
+        versionName "1.4"
 
-        archivesBaseName = "Beli pulsa Ver. " + versionName
+        archivesBaseName = "Jual pulsa Ver. " + versionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 

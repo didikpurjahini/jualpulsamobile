@@ -18,7 +18,7 @@ class SyaratActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySyaratBinding.inflate(layoutInflater)
-        supportActionBar?.hide()
+//        supportActionBar?.hide()
         setContentView(binding.root)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

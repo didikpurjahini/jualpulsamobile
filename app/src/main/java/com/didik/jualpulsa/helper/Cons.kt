@@ -7,7 +7,7 @@ interface Cons {
 
     companion object {
         val TAG = "JualPulsa-ConvertPulsa"
-        val DEBUG = false
+        val DEBUG = true
 
         val status_url_api = "status_url_api"
         val base_url = "base_url"

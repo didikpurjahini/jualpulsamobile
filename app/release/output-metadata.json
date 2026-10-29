@@ -4,16 +4,16 @@
     "type": "APK",
     "kind": "Directory"
   },
-  "applicationId": "com.didik.belipulsa",
+  "applicationId": "com.didik.jualpulsa",
   "variantName": "release",
   "elements": [
     {
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 8,
-      "versionName": "0.8",
-      "outputFile": "Beli pulsa Ver. 0.8-release.apk"
+      "versionCode": 1,
+      "versionName": "1.0",
+      "outputFile": "Jual pulsa Ver. 1.0-release.apk"
     }
   ],
   "elementType": "File"
