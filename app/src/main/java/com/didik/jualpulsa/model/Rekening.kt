@@ -17,4 +17,8 @@ data class Rekening(
     @SerializedName("payment_tb_cost_pay") val paymentTbCostPay: String,
     @SerializedName("no_rekening") val noRekening: String,
     @SerializedName("nama_rekening") val namaRekening: String
-)
+) {
+    override fun toString(): String {
+        return "$paymentTbNamePay - $noRekening - $namaRekening"
+    }
+}

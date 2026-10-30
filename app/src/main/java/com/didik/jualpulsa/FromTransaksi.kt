@@ -35,10 +35,10 @@ import com.google.gson.Gson
 import com.tiper.MaterialSpinner
 import org.json.JSONObject
 import java.net.URLEncoder
+import com.didik.jualpulsa.adapter.RekeningSpinnerAdapter
 
 class FromTransaksi : AppCompatActivity() {
-    lateinit var adapterSpinnerSatuan: ArrayAdapter<String>
-    var listSatuan = mutableListOf<String>()
+    private lateinit var adapterSpinnerRekening: RekeningSpinnerAdapter
     var listRekening = mutableListOf<Rekening>()
     var id = 0
 
@@ -74,24 +74,36 @@ class FromTransaksi : AppCompatActivity() {
         loadRateId(id)
         loadListRekening()
 
-        adapterSpinnerSatuan = ArrayAdapter(
+        adapterSpinnerRekening = RekeningSpinnerAdapter(
             this,
-            android.R.layout.simple_list_item_1,
-            listSatuan
+            listRekening
         )
 
-        binding.spnBank.adapter = adapterSpinnerSatuan
-        binding.spnBank.onItemSelectedListener = object : MaterialSpinner.OnItemSelectedListener {
-            override fun onItemSelected(parent: MaterialSpinner, view: View?, position: Int, id: Long) {
-                if (position != -1 && listRekening.isNotEmpty()) {
-                    val selectedRek = listRekening[position]
+        binding.spnBank.adapter = adapterSpinnerRekening
 
+        binding.spnBank.onItemSelectedListener =
+            object : MaterialSpinner.OnItemSelectedListener {
+
+                override fun onItemSelected(
+                    parent: MaterialSpinner,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    if (position != -1 && listRekening.isNotEmpty()) {
+                        adapterSpinnerRekening.setSelectedItem(position)
+
+                        val selectedRek = listRekening[position]
+
+                        // Data rekening yang dipilih
+                        val idRekening = selectedRek.id
+                        val idPayment = selectedRek.idPaymentTb
+                    }
+                }
+
+                override fun onNothingSelected(parent: MaterialSpinner) {
                 }
             }
-
-            override fun onNothingSelected(parent: MaterialSpinner) {
-            }
-        }
 
         binding.Etnominal.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
@@ -118,7 +130,7 @@ class FromTransaksi : AppCompatActivity() {
                             result_bagi = hasil / 100
                             rate = rate_new_one
                             binding.ResultNominal.text =
-                                "Beli Pulsa Bayar ${numberToCurrency(result_bagi)}"
+                                "Jual Pulsa Bayar ${numberToCurrency(result_bagi)}"
                         }
 
                         s.toString().toInt() >= nominal_new_two_min && s.toString()
@@ -128,7 +140,7 @@ class FromTransaksi : AppCompatActivity() {
                             result_bagi = hasil / 100
                             rate = rate_new_two
                             binding.ResultNominal.text =
-                                "Beli Pulsa Bayar ${numberToCurrency(result_bagi)}"
+                                "Jual Pulsa Bayar ${numberToCurrency(result_bagi)}"
                         }
 
                         s.toString().toInt() >= nominal_new_three_min && s.toString()
@@ -139,7 +151,7 @@ class FromTransaksi : AppCompatActivity() {
                             rate = rate_new_three
 
                             binding.ResultNominal.text =
-                                "Beli Pulsa Bayar ${numberToCurrency(result_bagi)}"
+                                "Jual Pulsa Bayar ${numberToCurrency(result_bagi)}"
                         }
 
                         s.toString().toInt() > nominal_new_three_max -> {
@@ -151,7 +163,7 @@ class FromTransaksi : AppCompatActivity() {
 
 
                             binding.ResultNominal.text =
-                                "Beli Pulsa Bayar ${numberToCurrency(result_bagi)}"
+                                "Jual Pulsa Bayar ${numberToCurrency(result_bagi)}"
                         }
                     }
 
@@ -223,7 +235,6 @@ class FromTransaksi : AppCompatActivity() {
                         )
 
                         listRekening.clear()
-                        listSatuan.clear()
 
                         if (res.data.isNullOrEmpty()) {
                             See.toast(
@@ -242,21 +253,8 @@ class FromTransaksi : AppCompatActivity() {
 
                         listRekening.addAll(res.data)
 
-                        listRekening.forEach {
-                            val formattedCost = try {
-                                numberToCurrency(it.paymentTbCostPay.toInt())
-                            } catch (e: Exception) {
-                                it.paymentTbCostPay
-                            }
+                        adapterSpinnerRekening.notifyDataSetChanged()
 
-                            listSatuan.add(
-                                "${it.paymentTbNamePay} - $formattedCost\n" +
-                                        "NoRek. ${it.noRekening}\n" +
-                                        "Atas Nama: ${it.namaRekening}"
-                            )
-                        }
-
-                        adapterSpinnerSatuan.notifyDataSetChanged()
                         if (listRekening.isNotEmpty()) {
                             binding.spnBank.selection = 0
                         }
