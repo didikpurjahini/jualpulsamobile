@@ -1,17 +1,23 @@
 package com.didik.jualpulsa.ui.history
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Dialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import android.view.Gravity
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -25,6 +31,7 @@ import com.didik.jualpulsa.databinding.ActivityDetailHistoryBinding
 import com.didik.jualpulsa.helper.Cons
 import com.didik.jualpulsa.helper.MyUtil
 import com.didik.jualpulsa.helper.See
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -52,6 +59,7 @@ class DetailHistoryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityDetailHistoryBinding.inflate(layoutInflater)
         supportActionBar?.hide()
+
         setContentView(binding.root)
         progressDialog = MyUtil.progressDialog(binding.root.context)
 
@@ -77,6 +85,61 @@ class DetailHistoryActivity : AppCompatActivity() {
                     .placeholder(R.drawable.icon)
                     .error(R.drawable.ic_baseline_wifi_off_24)
                     .into(binding.IvBuktiTranfer)
+
+                binding.IvBuktiTranfer.setOnClickListener {
+
+                    val density = resources.displayMetrics.density
+                    val padding = (16 * density).toInt()
+
+                    val imageView = ImageView(this).apply {
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                        adjustViewBounds = true
+                        minimumHeight = (200 * density).toInt()
+                    }
+
+                    Glide.with(this)
+                        .load(upload)
+                        .fitCenter()
+                        .into(imageView)
+
+                    val imageContainer = FrameLayout(this).apply {
+                        setPadding(padding, padding, padding, padding)
+                        addView(
+                            imageView,
+                            FrameLayout.LayoutParams(
+                                FrameLayout.LayoutParams.MATCH_PARENT,
+                                FrameLayout.LayoutParams.WRAP_CONTENT,
+                                Gravity.CENTER
+                            )
+                        )
+                    }
+
+                    val dialog = MaterialAlertDialogBuilder(this)
+                        .setTitle("Foto Bukti Transfer")
+                        .setView(imageContainer)
+                        .setPositiveButton("Tutup", null)
+                        .create()
+
+                    dialog.setOnShowListener {
+                        dialog.window?.setBackgroundDrawable(
+                            GradientDrawable().apply {
+                                setColor(
+                                    ContextCompat.getColor(applicationContext, R.color.white)
+                                )
+                                cornerRadius = 20 * density
+                            }
+                        )
+
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
+                            setTextColor(
+                                ContextCompat.getColor(context, R.color.colorPrimary)
+                            )
+                        }
+                    }
+
+                    dialog.show()
+                }
+
             }
             binding.TvpilihFile.setOnClickListener {
 //                handleFileSelection(intentExtras)
@@ -90,6 +153,8 @@ class DetailHistoryActivity : AppCompatActivity() {
                     requestPermissions()
                 }
             }
+
+
 
 
         }
@@ -250,6 +315,7 @@ class DetailHistoryActivity : AppCompatActivity() {
             })
     }
 
+    @SuppressLint("GestureBackNavigation")
     override fun onBackPressed() {
         super.onBackPressed()
     }

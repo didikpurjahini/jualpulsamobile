@@ -1,5 +1,7 @@
 package com.didik.jualpulsa
 
+import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -23,15 +25,19 @@ import com.didik.jualpulsa.adapter.RclvItemMenuSheet
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.didik.jualpulsa.ui.login.LoginActivity
+import com.google.firebase.auth.FirebaseAuth
 import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private var redirectingToLogin = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        if (!checkLogin()) return
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -96,6 +102,74 @@ class MainActivity : AppCompatActivity() {
         navView.setupWithNavController(navController)
     }
 
+    private fun redirectToLogin() {
+
+        if (redirectingToLogin || isFinishing || isDestroyed) return
+
+        redirectingToLogin = true
+
+        MyUtil.savePreferencesUtil(
+            this,
+            Cons.user_id,
+            ""
+        )
+
+        FirebaseAuth.getInstance().signOut()
+
+        startActivity(
+            Intent(this, LoginActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+        )
+
+        finish()
+    }
+
+    private fun checkLogin(): Boolean {
+
+        val user = FirebaseAuth.getInstance().currentUser
+
+        val userId = MyUtil.getPreferencesUtil(this)
+            .getString(Cons.user_id, "")
+            .orEmpty()
+
+        See.log("Firebase UID: ${user?.uid}")
+        See.log("Server User ID tersedia: ${userId.isNotBlank()}")
+
+        val validSession =
+            user != null &&
+                    !user.uid.isNullOrBlank() &&
+                    !user.email.isNullOrBlank() &&
+                    userId.isNotBlank() &&
+                    userId != "null" &&
+                    userId != "0"
+
+        if (!validSession) {
+            redirectToLogin()
+            return false
+        }
+
+        return true
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        if (!redirectingToLogin) {
+            checkLogin()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        if (!redirectingToLogin) {
+            checkLogin()
+        }
+    }
+
+    @SuppressLint("GestureBackNavigation")
     override fun onBackPressed() {
         val mBuilder = AlertDialog.Builder(this)
         val mView = layoutInflater.inflate(R.layout.dialog_keluar, null)

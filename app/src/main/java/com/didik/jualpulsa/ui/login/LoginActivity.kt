@@ -114,25 +114,68 @@ class LoginActivity : AppCompatActivity() {
                         // Ambil objek "data" terlebih dahulu
                         val dataObj = response.optJSONObject("data")
                         // Ambil "id" dari dalam dataObj
-                        val userId = dataObj?.optString("id") ?: ""
+                        val userId = dataObj?.optString("id")
+                            ?.takeIf {
+                                it.isNotBlank() &&
+                                        it != "null" &&
+                                        it != "0"
+                            }
 
-                        MyUtil.savePreferencesUtil(this@LoginActivity, Cons.user_id, userId)
+                        if (userId != null) {
+                            MyUtil.savePreferencesUtil(
+                                this@LoginActivity,
+                                Cons.user_id,
+                                userId
+                            )
 
-
-                        proceedToMain()
+                            proceedToMain()
+                        } else {
+                            rejectLogin("ID pengguna tidak ditemukan di server.")
+                        }
                     } else {
                         // Jika register gagal (misal email sudah ada), coba update_profil atau langsung masuk
                         // Di sini kita langsung masuk karena user sudah terautentikasi di Firebase
-                        proceedToMain()
+                        rejectLogin(
+                            response?.optString(
+                                Cons.API_MESSAGE,
+                                "Akun belum terdaftar atau tidak diizinkan."
+                            ) ?: "Respons server kosong"
+                        )
                     }
                 }
 
                 override fun onError(anError: ANError?) {
                     See.log("Register Error: ${anError?.errorDetail}")
-                    // Tetap masuk ke aplikasi jika autentikasi Firebase sudah berhasil
-                    proceedToMain()
+
+                    rejectLogin(
+                        anError?.errorBody
+                            ?: "Tidak dapat menghubungi server."
+                    )
                 }
             })
+    }
+
+    private fun rejectLogin(message: String) {
+
+        MyUtil.savePreferencesUtil(
+            this,
+            Cons.user_id,
+            ""
+        )
+
+        FirebaseAuth.getInstance().signOut()
+
+        googleSignInClient.signOut()
+
+        binding.progressBar.visibility = View.GONE
+        binding.btnGoogleSignIn.visibility = View.VISIBLE
+        binding.btnGoogleSignIn.isEnabled = true
+
+        Toast.makeText(
+            this,
+            message,
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     private fun proceedToMain() {

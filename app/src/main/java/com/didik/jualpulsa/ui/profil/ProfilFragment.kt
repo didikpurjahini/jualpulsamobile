@@ -39,6 +39,7 @@ import com.didik.jualpulsa.helper.MyUtil
 import com.didik.jualpulsa.helper.See
 import com.didik.jualpulsa.ui.rekening.RekeningActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.firebase.auth.FirebaseAuth
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -189,6 +190,7 @@ class ProfilFragment : Fragment() {
                     if (response != null && response.optInt(Cons.API_STATUS) == 1) {
                         See.toast(requireContext(), "Logout Berhasil")
                         MyUtil.deletePreferencesUtil(requireContext(), Cons.user_id)
+                        FirebaseAuth.getInstance().signOut()
                     } else {
                         See.log("Logout Server Gagal: ${response?.optString(Cons.API_MESSAGE)}")
                     }

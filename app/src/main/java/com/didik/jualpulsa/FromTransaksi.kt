@@ -179,8 +179,6 @@ class FromTransaksi : AppCompatActivity() {
         })
 
         binding.btnSend.setOnClickListener {
-
-
             when {
                 binding.Etnominal.text.toString().isEmpty() -> {
                     binding.Etnominal.error = "Harus diisi"
@@ -192,6 +190,21 @@ class FromTransaksi : AppCompatActivity() {
                     return@setOnClickListener
                 }
 
+                listRekening.isEmpty() -> {
+                    showPopupRekening()
+                    return@setOnClickListener
+                }
+
+                binding.spnBank.selection !in listRekening.indices -> {
+                    showPopupRekening()
+                    return@setOnClickListener
+                }
+
+                listRekening[binding.spnBank.selection].noRekening.isBlank() -> {
+                    showPopupRekening()
+                    return@setOnClickListener
+                }
+
                 binding.Etnominal.text.toString().toInt() < nominal_new_one_min -> {
                     binding.Etnominal.error = "minimal transaksi $nominal_new_one_min"
                     return@setOnClickListener
@@ -200,10 +213,7 @@ class FromTransaksi : AppCompatActivity() {
                 else -> {
                     sendAturanKirim()
                 }
-
             }
-
-
         }
 
 
@@ -239,16 +249,9 @@ class FromTransaksi : AppCompatActivity() {
                         if (res.data.isNullOrEmpty()) {
                             See.toast(
                                 this@FromTransaksi,
-                                "Silahkan buat rekening anda terlebih dahulu"
+                                "Silahkan buat rekening di menu profil terlebih dahulu"
                             )
 
-                            startActivity(
-                                Intent(
-                                    this@FromTransaksi,
-                                    RekeningActivity::class.java
-                                )
-                            )
-                            return
                         }
 
                         listRekening.addAll(res.data)
@@ -593,6 +596,20 @@ class FromTransaksi : AppCompatActivity() {
 
             })
 
+    }
+
+    private fun showPopupRekening() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Rekening Belum Tersedia")
+            .setMessage("Silakan tambahkan nomor rekening terlebih dahulu sebelum melanjutkan transaksi.")
+            .setCancelable(false)
+            .setNegativeButton("Nanti", null)
+            .setPositiveButton("Tambah Rekening") { _, _ ->
+                startActivity(
+                    Intent(this, RekeningActivity::class.java)
+                )
+            }
+            .show()
     }
 
     fun sendMessage(message: String) {
