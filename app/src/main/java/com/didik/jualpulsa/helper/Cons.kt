@@ -34,6 +34,7 @@ interface Cons {
         val SECRET = "28db12cceba6b420e38a1ea7e5b8af62"
         val PARAMSECRET = "secret"
         val DEVICE = "device"
+        val FIREBASE_TOKEN = "firebase_token"
         val STATUS = "status"
         val PENDING = "PENDING"
 
@@ -68,6 +69,8 @@ interface Cons {
         val URLgettoken= "/get-token"
 
         val URLregister = "/register"
+
+        val URLAuthGoogle = "/mobile/auth/google"
         val URLupdate_profil = "/update_profil"
         val URLget_profil = "/get_profil"
         val URLprofil_working= "/profil_working"

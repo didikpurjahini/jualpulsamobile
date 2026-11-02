@@ -72,6 +72,8 @@ class HomeFragment : Fragment() {
         See.log("token $token")
         progressDialog?.show()
         val url = MyUtil.getPreferencesUtil(binding.root.context).getString(Cons.base_url,"")
+
+        See.log("token $token, url $url")
         AndroidNetworking.post(url+Cons.URLprofil_working)
             .addHeaders(Cons.AUTHORIZATION, token)
             .setPriority(Priority.HIGH)
@@ -80,7 +82,7 @@ class HomeFragment : Fragment() {
                 override fun onResponse(response: JSONObject?) {
                     progressDialog?.dismiss()
                     val respon = response?.toString()
-                    See.Companion.log("response HitHome : $respon")
+                    See.log("response HitHome : $respon")
                     val json = JSONObject(respon)
                     val apiStatus = json.getInt(Cons.API_STATUS)
                     if (apiStatus.equals(Cons.INT_STATUS)) {

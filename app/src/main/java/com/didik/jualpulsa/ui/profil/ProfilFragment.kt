@@ -21,7 +21,6 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -43,6 +42,9 @@ import com.google.firebase.auth.FirebaseAuth
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import com.didik.jualpulsa.ui.login.LoginActivity
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 
 class ProfilFragment : Fragment() {
 
@@ -80,6 +82,15 @@ class ProfilFragment : Fragment() {
 
 
         getProfil()
+
+        binding.llDeleteAccount.setOnClickListener {
+            MyUtil.confirmationDialog(
+                requireActivity(),
+                "Apakah Anda yakin ingin menghapus data Akun ?"
+            ) {
+                deleteData()
+            }
+        }
 
 
 
@@ -171,42 +182,167 @@ class ProfilFragment : Fragment() {
 
         // Logout
         binding.btnLogout.setOnClickListener {
-            logout()
+
+            MyUtil.confirmationDialog(requireActivity(),
+                " Apakah Anda yakin ingin Logout akun?")
+            {
+                logout()
+            }
+
         }
     }
 
-    private fun logout() {
-        progressDialog.show()
-        val url = MyUtil.getPreferencesUtil(requireContext()).getString(Cons.base_url, Cons.BASE_URL)
-        val token = MyUtil.getPreferencesUtil(requireContext()).getString(Cons.TOKEN, "")
+    private fun deleteData() {
+        val context = requireContext()
+        val prefs = MyUtil.getPreferencesUtil(context)
+        val url = MyUtil.getPreferencesUtil(context)
+            .getString(Cons.base_url, Cons.BASE_URL)
+            ?: Cons.BASE_URL
+        val token = prefs.getString(Cons.TOKEN, "") ?: ""
 
-        AndroidNetworking.post(url + Cons.URLlogout)
-            .addHeaders(Cons.AUTHORIZATION, "Bearer $token")
+        if (token.isBlank()) {
+            See.toast(context, "Sesi login tidak ditemukan. Silakan login kembali.")
+            clearLocalSession()
+            navigateToLogin()
+            return
+        }
+
+        progressDialog.show()
+
+        AndroidNetworking.delete(url+ "/mobile/auth/account")
+            .addHeaders("Authorization", "Bearer $token")
+            .addHeaders("Accept", "application/json")
             .setPriority(Priority.HIGH)
             .build()
             .getAsJSONObject(object : JSONObjectRequestListener {
+
                 override fun onResponse(response: JSONObject?) {
+                    if (!isAdded) return
+
                     progressDialog.dismiss()
-                    if (response != null && response.optInt(Cons.API_STATUS) == 1) {
-                        See.toast(requireContext(), "Logout Berhasil")
-                        MyUtil.deletePreferencesUtil(requireContext(), Cons.user_id)
-                        FirebaseAuth.getInstance().signOut()
+
+                    val success =
+                        response?.optBoolean("success", false) == true ||
+                                response?.optInt(Cons.API_STATUS) == 1
+
+                    if (success) {
+                        See.toast(context, "Akun berhasil dihapus.")
+                        clearLocalSession()
+                        navigateToLogin()
                     } else {
-                        See.log("Logout Server Gagal: ${response?.optString(Cons.API_MESSAGE)}")
+                        See.toast(
+                            context,
+                            response?.optString("message")
+                                ?: "Gagal menghapus akun."
+                        )
                     }
-                    // Apapun responnya, hapus data lokal dan keluar
-                    MyUtil.getToken(requireActivity())
                 }
 
                 override fun onError(anError: ANError?) {
+                    if (!isAdded) return
+
                     progressDialog.dismiss()
-                    See.log("Logout Error: ${anError?.errorDetail}")
-                    // Tetap logout di sisi aplikasi jika terjadi error koneksi agar user tidak terjebak
-                    MyUtil.getToken(requireActivity())
+
+                    See.log("Delete account HTTP: ${anError?.response?.code()}")
+                    See.log("Delete account error: ${anError?.errorDetail}")
+
+                    val message = try {
+                        JSONObject(anError?.errorBody ?: "")
+                            .optString("message", "Gagal menghapus akun.")
+                    } catch (e: Exception) {
+                        "Gagal menghapus akun. Periksa koneksi internet."
+                    }
+
+                    See.toast(context, message)
                 }
             })
     }
 
+    private fun logout() {
+        val context = requireContext()
+        val prefs = MyUtil.getPreferencesUtil(context)
+        val url = MyUtil.getPreferencesUtil(context)
+            .getString(Cons.base_url, Cons.BASE_URL)
+            ?: Cons.BASE_URL
+        val token = prefs.getString(Cons.TOKEN, "") ?: ""
+
+        if (token.isBlank()) {
+            clearLocalSession()
+            navigateToLogin()
+            return
+        }
+
+        progressDialog.show()
+
+        AndroidNetworking.post(url+"/mobile/auth/logout")
+            .addHeaders("Authorization", "Bearer $token")
+            .addHeaders("Accept", "application/json")
+            .setPriority(Priority.HIGH)
+            .build()
+            .getAsJSONObject(object : JSONObjectRequestListener {
+
+                override fun onResponse(response: JSONObject?) {
+                    if (!isAdded) return
+
+                    progressDialog.dismiss()
+
+                    val success =
+                        response?.optBoolean("success", false) == true ||
+                                response?.optInt(Cons.API_STATUS) == 1
+
+                    if (success) {
+                        See.toast(context, "Logout berhasil.")
+                    } else {
+                        See.log(
+                            "Logout server: ${response?.optString("message")}"
+                        )
+                    }
+
+                    // Logout lokal tetap dilakukan.
+                    clearLocalSession()
+                    navigateToLogin()
+                }
+
+                override fun onError(anError: ANError?) {
+                    if (!isAdded) return
+
+                    progressDialog.dismiss()
+
+                    See.log("Logout HTTP: ${anError?.response?.code()}")
+                    See.log("Logout error: ${anError?.errorDetail}")
+
+                    // Tetap logout meskipun jaringan bermasalah.
+                    clearLocalSession()
+                    navigateToLogin()
+                }
+            })
+    }
+
+    private fun clearLocalSession() {
+        val context = requireContext()
+
+        MyUtil.deletePreferencesUtil(context, Cons.user_id)
+        MyUtil.deletePreferencesUtil(context, Cons.TOKEN)
+
+        FirebaseAuth.getInstance().signOut()
+
+        GoogleSignIn.getClient(
+            context,
+            GoogleSignInOptions.DEFAULT_SIGN_IN
+        ).signOut()
+    }
+
+    private fun navigateToLogin() {
+        if (!isAdded) return
+
+        val intent = Intent(requireContext(), LoginActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+
+        startActivity(intent)
+        requireActivity().finish()
+    }
     private fun getProfil() {
         if (userId.isEmpty()) return
         
@@ -337,6 +473,7 @@ class ProfilFragment : Fragment() {
 
 
 
+
     private fun showEditDialog(
         title: String,
         currentValue: String,
@@ -408,6 +545,8 @@ class ProfilFragment : Fragment() {
 
         dialog.show()
     }
+
+
 
 
 

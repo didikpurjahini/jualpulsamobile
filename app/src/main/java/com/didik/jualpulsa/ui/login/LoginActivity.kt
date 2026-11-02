@@ -1,3 +1,4 @@
+
 package com.didik.jualpulsa.ui.login
 
 import android.content.Intent
@@ -5,6 +6,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.androidnetworking.AndroidNetworking
 import com.androidnetworking.common.Priority
@@ -31,10 +33,12 @@ class LoginActivity : AppCompatActivity() {
 
     companion object {
         private const val RC_SIGN_IN = 9001
+        private const val TAG = "LoginActivity"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         binding = ActivityLoginBinding.inflate(layoutInflater)
         supportActionBar?.hide()
         setContentView(binding.root)
@@ -42,7 +46,9 @@ class LoginActivity : AppCompatActivity() {
         auth = FirebaseAuth.getInstance()
 
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(getString(com.didik.jualpulsa.R.string.default_web_client_id))
+            .requestIdToken(
+                getString(com.didik.jualpulsa.R.string.default_web_client_id)
+            )
             .requestEmail()
             .build()
 
@@ -58,104 +64,266 @@ class LoginActivity : AppCompatActivity() {
         startActivityForResult(signInIntent, RC_SIGN_IN)
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == RC_SIGN_IN) {
             val task = GoogleSignIn.getSignedInAccountFromIntent(data)
+
             try {
                 val account = task.getResult(ApiException::class.java)!!
                 firebaseAuthWithGoogle(account.idToken!!)
             } catch (e: ApiException) {
-                Log.w("LoginActivity", "Google sign in failed", e)
-                Toast.makeText(this, "Google sign in failed", Toast.LENGTH_SHORT).show()
+                Log.w(TAG, "Google sign in failed", e)
+                loginFailed()
             }
         }
     }
 
     private fun firebaseAuthWithGoogle(idToken: String) {
-        binding.progressBar.visibility = View.VISIBLE
-        binding.btnGoogleSignIn.visibility = View.GONE
-        
+        showLoading()
+
         val credential = GoogleAuthProvider.getCredential(idToken, null)
+
         auth.signInWithCredential(credential)
             .addOnCompleteListener(this) { task ->
+
                 if (task.isSuccessful) {
                     val user = auth.currentUser
-                    user?.let {
 
-                        sendUserDataToServer(it.displayName ?: "", it.email ?: "")
+                    if (user != null) {
+                        user.getIdToken(true)
+                            .addOnSuccessListener { result ->
+
+                                val firebaseToken = result.token
+
+                                if (!firebaseToken.isNullOrEmpty()) {
+                                    sendUserDataToServer(firebaseToken)
+                                } else {
+                                    loginFailed()
+                                }
+                            }
+                            .addOnFailureListener {
+                                loginFailed()
+                            }
+                    } else {
+                        loginFailed()
                     }
                 } else {
-                    binding.progressBar.visibility = View.GONE
-                    binding.btnGoogleSignIn.visibility = View.VISIBLE
-                    Toast.makeText(this, "Authentication Failed.", Toast.LENGTH_SHORT).show()
+                    loginFailed()
                 }
             }
     }
 
-    private fun sendUserDataToServer( name: String, email: String) {
-        val url = MyUtil.getPreferencesUtil(this).getString(Cons.base_url, Cons.BASE_URL)
-        val token = MyUtil.getPreferencesUtil(this).getString(Cons.TOKEN, "")
+    private fun sendUserDataToServer(firebaseToken: String) {
+
+        val url = MyUtil.getPreferencesUtil(this)
+            .getString(Cons.base_url, Cons.BASE_URL)
+            ?: Cons.BASE_URL
+
         val device = android.os.Build.MODEL
 
-        // Alur: Coba register dulu, jika sudah ada biasanya API akan mengembalikan data user yang ada
-        AndroidNetworking.post(url + Cons.URLregister)
-            .addHeaders(Cons.AUTHORIZATION, "Bearer $token")
-            .addBodyParameter(Cons.name, name)
-            .addBodyParameter(Cons.email, email)
+        AndroidNetworking.post(url + Cons.URLAuthGoogle)
+            .addHeaders("Accept", "application/json")
+            .addBodyParameter(Cons.FIREBASE_TOKEN, firebaseToken)
             .addBodyParameter(Cons.DEVICE, device)
             .setPriority(Priority.MEDIUM)
             .build()
             .getAsJSONObject(object : JSONObjectRequestListener {
+
                 override fun onResponse(response: JSONObject?) {
-                    See.log("Register Response: $response")
-                    if (response != null && response.optInt(Cons.API_STATUS) == 1) {
-                        // Ambil objek "data" terlebih dahulu
-                        val dataObj = response.optJSONObject("data")
-                        // Ambil "id" dari dalam dataObj
-                        val userId = dataObj?.optString("id")
-                            ?.takeIf {
-                                it.isNotBlank() &&
-                                        it != "null" &&
-                                        it != "0"
-                            }
 
-                        if (userId != null) {
-                            MyUtil.savePreferencesUtil(
-                                this@LoginActivity,
-                                Cons.user_id,
-                                userId
-                            )
+                    See.log("Login Response: $response")
 
-                            proceedToMain()
-                        } else {
-                            rejectLogin("ID pengguna tidak ditemukan di server.")
-                        }
+                    if (response?.optBoolean("success", false) == true) {
+                        handleLoginSuccess(response)
                     } else {
-                        // Jika register gagal (misal email sudah ada), coba update_profil atau langsung masuk
-                        // Di sini kita langsung masuk karena user sudah terautentikasi di Firebase
                         rejectLogin(
-                            response?.optString(
-                                Cons.API_MESSAGE,
-                                "Akun belum terdaftar atau tidak diizinkan."
-                            ) ?: "Respons server kosong"
+                            response?.optString("message")
+                                ?: "Autentikasi gagal."
                         )
                     }
                 }
 
                 override fun onError(anError: ANError?) {
-                    See.log("Register Error: ${anError?.errorDetail}")
+
+                    See.log("Login Error: ${anError?.errorDetail}")
+                    See.log("Login Error Body: ${anError?.errorBody}")
+
+                    // Akun sebelumnya sudah dihapus.
+                    // Minta konfirmasi sebelum melakukan pemulihan.
+                    if (anError?.errorCode == 409) {
+
+                        try {
+                            val errorJson = JSONObject(anError.errorBody ?: "{}")
+                            val errorCode = errorJson.optString("code")
+
+                            if (errorCode == "ACCOUNT_DELETED") {
+                                showReactivateConfirmation(firebaseToken)
+                                return
+                            }
+
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Gagal membaca respons login", e)
+                        }
+                    }
 
                     rejectLogin(
-                        anError?.errorBody
+                        parseErrorMessage(anError?.errorBody)
                             ?: "Tidak dapat menghubungi server."
                     )
                 }
             })
     }
 
+
+    private fun showReactivateConfirmation(firebaseToken: String) {
+
+        hideLoading()
+
+        AlertDialog.Builder(this)
+            .setTitle("Aktifkan Kembali Akun?")
+            .setMessage(
+                "Akun dengan email ini sebelumnya telah dihapus. " +
+                        "Apakah Anda ingin mengaktifkan kembali akun tersebut?"
+            )
+            .setCancelable(false)
+            .setPositiveButton("Aktifkan Kembali") { _, _ ->
+                reactivateAccount(firebaseToken)
+            }
+            .setNegativeButton("Batal") { _, _ ->
+                rejectLogin("Login dibatalkan. Akun Anda tetap dalam status terhapus.")
+            }
+            .show()
+    }
+
+    private fun reactivateAccount(firebaseToken: String) {
+
+        showLoading()
+
+        val baseUrl = MyUtil.getPreferencesUtil(this)
+            .getString(Cons.base_url, Cons.BASE_URL)
+            ?: Cons.BASE_URL
+
+        val device = android.os.Build.MODEL
+
+        AndroidNetworking.post(baseUrl+"/mobile/auth/reactivate")
+            .addHeaders("Accept", "application/json")
+            .addBodyParameter(Cons.FIREBASE_TOKEN, firebaseToken)
+            .addBodyParameter(Cons.DEVICE, device)
+            .setPriority(Priority.MEDIUM)
+            .build()
+            .getAsJSONObject(object : JSONObjectRequestListener {
+
+                override fun onResponse(response: JSONObject?) {
+
+                    See.log("Reactivate Response: $response")
+
+                    if (response?.optBoolean("success", false) == true) {
+
+                        handleLoginSuccess(response)
+
+                        Toast.makeText(
+                            this@LoginActivity,
+                            "Akun berhasil diaktifkan kembali.",
+                            Toast.LENGTH_LONG
+                        ).show()
+
+                    } else {
+                        rejectLogin(
+                            response?.optString("message")
+                                ?: "Pengaktifan akun gagal."
+                        )
+                    }
+                }
+
+                override fun onError(anError: ANError?) {
+
+                    See.log("Reactivate Error: ${anError?.errorDetail}")
+                    See.log("Reactivate Error Body: ${anError?.errorBody}")
+
+                    rejectLogin(
+                        parseErrorMessage(anError?.errorBody)
+                            ?: "Gagal mengaktifkan akun. Silakan coba kembali."
+                    )
+                }
+            })
+    }
+
+    private fun handleLoginSuccess(response: JSONObject) {
+
+        val serverToken = response.optString("token")
+        val userObj = response.optJSONObject("user")
+        val userId = userObj?.optString("id")
+
+        if (serverToken.isBlank() ||
+            serverToken == "null" ||
+            userId.isNullOrBlank() ||
+            userId == "null" ||
+            userId == "0"
+        ) {
+            rejectLogin("Data autentikasi dari server tidak lengkap.")
+            return
+        }
+
+        // Simpan token API baru.
+        MyUtil.savePreferencesUtil(
+            this,
+            Cons.TOKEN,
+            serverToken
+        )
+
+        // Simpan ID pengguna.
+        MyUtil.savePreferencesUtil(
+            this,
+            Cons.user_id,
+            userId
+        )
+
+        proceedToMain()
+    }
+
+    private fun parseErrorMessage(errorBody: String?): String? {
+        return try {
+            if (errorBody.isNullOrBlank()) {
+                null
+            } else {
+                JSONObject(errorBody).optString("message")
+                    .takeIf { it.isNotBlank() && it != "null" }
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun showLoading() {
+        binding.progressBar.visibility = View.VISIBLE
+        binding.btnGoogleSignIn.visibility = View.GONE
+        binding.btnGoogleSignIn.isEnabled = false
+    }
+
+    private fun hideLoading() {
+        binding.progressBar.visibility = View.GONE
+        binding.btnGoogleSignIn.visibility = View.VISIBLE
+        binding.btnGoogleSignIn.isEnabled = true
+    }
+
+    private fun loginFailed() {
+        rejectLogin("Authentication Failed.")
+    }
+
     private fun rejectLogin(message: String) {
+
+        // Hapus token lama agar tidak digunakan kembali.
+        MyUtil.savePreferencesUtil(
+            this,
+            Cons.TOKEN,
+            ""
+        )
 
         MyUtil.savePreferencesUtil(
             this,
@@ -164,12 +332,9 @@ class LoginActivity : AppCompatActivity() {
         )
 
         FirebaseAuth.getInstance().signOut()
-
         googleSignInClient.signOut()
 
-        binding.progressBar.visibility = View.GONE
-        binding.btnGoogleSignIn.visibility = View.VISIBLE
-        binding.btnGoogleSignIn.isEnabled = true
+        hideLoading()
 
         Toast.makeText(
             this,
@@ -179,8 +344,18 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun proceedToMain() {
-        MyUtil.savePreferencesUtil(this@LoginActivity, Cons.SETUJU, true)
-        val intent = Intent(this@LoginActivity, MainActivity::class.java)
+
+        MyUtil.savePreferencesUtil(
+            this,
+            Cons.SETUJU,
+            true
+        )
+
+        val intent = Intent(
+            this@LoginActivity,
+            MainActivity::class.java
+        )
+
         startActivity(intent)
         finish()
     }

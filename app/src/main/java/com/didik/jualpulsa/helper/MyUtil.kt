@@ -28,6 +28,7 @@ import androidx.core.view.drawToBitmap
 import com.didik.jualpulsa.R
 import com.didik.jualpulsa.SplashActivity
 import com.didik.jualpulsa.helper.Cons.Companion.TOKEN
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import java.io.ByteArrayOutputStream
@@ -38,32 +39,51 @@ class MyUtil  {
     companion object {
 
 
-        fun progressDialogPopUp(activity: Activity, label : String): Dialog{
+        fun confirmationDialog(
+            activity: Activity,
+            label: String,
+            onConfirm: () -> Unit
+        ): Dialog {
+
             val dialog = Dialog(activity)
-            val inflate = LayoutInflater.from(activity).inflate(R.layout.progress_dialog_popup, null)
+
+            val inflate = LayoutInflater.from(activity)
+                .inflate(R.layout.progress_dialog_popup, null)
+
             dialog.setContentView(inflate)
 
-            val TvClose = inflate.findViewById<TextView>(R.id.TvClose)
-            val BtnBatal = inflate.findViewById<ImageView>(R.id.BtnBatal)
-            val BtnYa = inflate.findViewById<ImageView>(R.id.BtnYa)
-            val TvLabelPopUp = inflate.findViewById<ImageView>(R.id.TvLabelPopUp)
+            val tvClose = inflate.findViewById<TextView>(R.id.TvClose)
+            val btnBatal = inflate.findViewById<MaterialButton>(R.id.BtnBatal)
+            val btnYa = inflate.findViewById<MaterialButton>(R.id.BtnYa)
+            val tvLabelPopUp = inflate.findViewById<TextView>(R.id.TvLabelPopUp)
 
+            // Tampilkan label popup
+            tvLabelPopUp.text = label
 
-
-
-
-
-
-
-            TvClose.setOnClickListener {
+            // Tombol close
+            tvClose.setOnClickListener {
                 dialog.dismiss()
+            }
 
+            // Tombol batal
+            btnBatal.setOnClickListener {
+                dialog.dismiss()
+            }
 
+            // Tombol Ya
+            btnYa.setOnClickListener {
+                dialog.dismiss()
+                onConfirm()
             }
 
             dialog.setCancelable(false)
-//            dialog.window!!.setBackgroundDrawable(
-//                ColorDrawable(Color.TRANSPARENT))
+
+//            dialog.window?.setBackgroundDrawable(
+//                ColorDrawable(Color.TRANSPARENT)
+//            )
+
+            dialog.show()
+
             return dialog
         }
 
@@ -280,8 +300,8 @@ class MyUtil  {
 
         fun deletePreferencesUtil(context: Context, value: String): Boolean {
             val preferences = context.getSharedPreferences("prefs", 0)
+
             val editor = preferences.edit()
-            editor.clear()
             editor.remove(value)
             editor.apply()
 
