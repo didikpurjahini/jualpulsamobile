@@ -1,25 +1,21 @@
 package com.didik.jualpulsa.ui.history
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Dialog
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.provider.MediaStore
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.androidnetworking.AndroidNetworking
 import com.androidnetworking.common.Priority
@@ -42,17 +38,34 @@ class DetailHistoryActivity : AppCompatActivity() {
     var fileName = ""
     var id = 0
 
-    private val REQUEST_CODE_PERMISSIONS = 10
-    private val REQUEST_IMAGE_CAPTURE = 1
-    private val REQUEST_IMAGE_PICK = 2
+    // Photo Picker hanya memberikan akses ke gambar yang dipilih pengguna.
+    // Tidak memerlukan READ_MEDIA_IMAGES atau izin penyimpanan.
+    private val pickProofImage = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        uri?.let { selectedUri ->
+            try {
+                val bitmap = decodeUriToBitmap(selectedUri)
+                val resizedBitmap = resizeBitmap(bitmap, 800, 800)
+                val compressedFile = compressBitmapToFile(resizedBitmap)
 
-    private val REQUIRED_PERMISSIONS = mutableListOf(
-        Manifest.permission.CAMERA
-    ).apply {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            add(Manifest.permission.READ_MEDIA_IMAGES)
+                // Upload tetap menggunakan endpoint bukti transfer yang sama.
+                SendImage(id, compressedFile)
+
+                if (resizedBitmap !== bitmap) {
+                    bitmap.recycle()
+                }
+                resizedBitmap.recycle()
+            } catch (e: Exception) {
+                See.log("Gagal memproses foto bukti transfer: ${e.message}")
+                Toast.makeText(
+                    this,
+                    "Gagal memproses gambar. Silakan coba kembali.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
-    }.toTypedArray()
+    }
 
     lateinit var progressDialog: Dialog
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -142,16 +155,11 @@ class DetailHistoryActivity : AppCompatActivity() {
 
             }
             binding.TvpilihFile.setOnClickListener {
-//                handleFileSelection(intentExtras)
-
-                if (allPermissionsGranted()) {
-
-                    // Izin telah diberikan, lanjutkan dengan operasi
-                 openGallery()
-
-                } else {
-                    requestPermissions()
-                }
+                pickProofImage.launch(
+                    PickVisualMediaRequest(
+                        ActivityResultContracts.PickVisualMedia.ImageOnly
+                    )
+                )
             }
 
 
@@ -163,68 +171,12 @@ class DetailHistoryActivity : AppCompatActivity() {
 
     }
 
-
-    private fun allPermissionsGranted() = REQUIRED_PERMISSIONS.all {
-        ContextCompat.checkSelfPermission(baseContext, it) == PackageManager.PERMISSION_GRANTED
-    }
-
-    private fun requestPermissions() {
-        ActivityCompat.requestPermissions(
-            this, REQUIRED_PERMISSIONS, REQUEST_CODE_PERMISSIONS
-        )
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int, permissions: Array<String>, grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_CODE_PERMISSIONS) {
-            if (allPermissionsGranted()) {
-                Toast.makeText(this, "Permissions granted.", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, "Permissions not granted by the user.", Toast.LENGTH_SHORT).show()
-                requestPermissions() // Minta izin lagi jika belum diberikan
-            }
-        }
-    }
-
-
-
-    private fun openGallery() {
-        Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI).also { pickPictureIntent ->
-            pickPictureIntent.type = "image/*"
-            startActivityForResult(pickPictureIntent, REQUEST_IMAGE_PICK)
-        }
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode == Activity.RESULT_OK) {
-            when (requestCode) {
-                REQUEST_IMAGE_PICK -> {
-
-                    data?.data?.let {
-                        val bitmap = decodeUriToBitmap(it)
-
-                        // Resize the image
-                        val resizedBitmap = resizeBitmap(bitmap, 800, 800) // Resize to 800x800 or any desired size
-
-                        // Compress the resized image and save to file
-                        val compressedFile = compressBitmapToFile(resizedBitmap)
-
-                        // Load the compressed image into the ImageView using Glide
-
-                        SendImage(id, compressedFile)
-
-                    }
-                }
-            }
-        }
-    }
 
     private fun decodeUriToBitmap(uri: Uri): Bitmap {
-        val inputStream = contentResolver.openInputStream(uri)
-        return BitmapFactory.decodeStream(inputStream)
+        return contentResolver.openInputStream(uri)?.use { inputStream ->
+            BitmapFactory.decodeStream(inputStream)
+                ?: throw IllegalArgumentException("File gambar tidak dapat dibaca")
+        } ?: throw IllegalArgumentException("Tidak dapat membuka file gambar")
     }
 
     private fun resizeBitmap(bitmap: Bitmap, maxWidth: Int, maxHeight: Int): Bitmap {
