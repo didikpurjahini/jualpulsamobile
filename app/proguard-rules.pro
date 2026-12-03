@@ -28,3 +28,6 @@
 # Firebase, Google Play services, AndroidX, Glide and other dependencies
 # provide their own consumer shrinker rules. Avoid broad keep rules for
 # those libraries so R8 can still optimize them.
+
+-dontwarn java.beans.ConstructorProperties
+-dontwarn java.beans.Transient
