@@ -1,21 +1,30 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
+# Jual Pulsa - R8 / ProGuard rules
 #
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Keep generic signatures and runtime annotations used by Gson and libraries.
+-keepattributes Signature,*Annotation*,InnerClasses,EnclosingMethod
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Gson maps API JSON into Kotlin model classes using reflection.
+# Preserve model class names and members to avoid breaking JSON field mapping.
+-keep class com.didik.jualpulsa.model.** { *; }
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Preserve enum members used in JSON conversion or persisted values.
+-keepclassmembers enum com.didik.jualpulsa.** {
+    <fields>;
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Firebase Cloud Messaging discovers this service through the manifest.
+# Keep the service implementation and its members as an extra safety measure.
+-keep class com.didik.jualpulsa.MyFirebaseMessagingService { *; }
+
+# Keep custom Parcelable implementations/CREATOR fields if present.
+-keepclassmembers class * implements android.os.Parcelable {
+    public static final android.os.Parcelable$Creator CREATOR;
+}
+
+# Firebase, Google Play services, AndroidX, Glide and other dependencies
+# provide their own consumer shrinker rules. Avoid broad keep rules for
+# those libraries so R8 can still optimize them.
