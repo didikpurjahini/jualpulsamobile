@@ -1,17 +1,12 @@
 package com.didik.jualpulsa.ui.profil
 
-import android.Manifest
-import android.app.Activity
 import android.app.Dialog
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.provider.MediaStore
 import android.text.InputType
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -22,8 +17,9 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.androidnetworking.AndroidNetworking
 import com.androidnetworking.common.Priority
@@ -53,17 +49,13 @@ class ProfilFragment : Fragment() {
     private lateinit var progressDialog: Dialog
     private var userId: String = ""
 
-    private val REQUEST_CODE_PERMISSIONS = 10
-    private val REQUEST_IMAGE_PICK = 2
-    private val REQUIRED_PERMISSIONS = mutableListOf(
-        Manifest.permission.CAMERA
-    ).apply {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            add(Manifest.permission.READ_MEDIA_IMAGES)
-        } else {
-            add(Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
-    }.toTypedArray()
+    // Android Photo Picker grants access only to the image selected by the user.
+    // No broad storage/media permission is required.
+    private val pickProfileImage = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        uri?.let { uploadSelectedProfileImage(it) }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -149,11 +141,9 @@ class ProfilFragment : Fragment() {
 
         // Fitur Edit Foto
         binding.btnEditPhoto.setOnClickListener {
-            if (allPermissionsGranted()) {
-                openGallery()
-            } else {
-                requestPermissions()
-            }
+            pickProfileImage.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
         }
 
         // Fitur Edit Nama
@@ -417,29 +407,15 @@ class ProfilFragment : Fragment() {
             })
     }
 
-    private fun allPermissionsGranted() = REQUIRED_PERMISSIONS.all {
-        ContextCompat.checkSelfPermission(requireContext(), it) == PackageManager.PERMISSION_GRANTED
-    }
-
-    private fun requestPermissions() {
-        ActivityCompat.requestPermissions(requireActivity(), REQUIRED_PERMISSIONS, REQUEST_CODE_PERMISSIONS)
-    }
-
-    private fun openGallery() {
-        val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
-        intent.type = "image/*"
-        startActivityForResult(intent, REQUEST_IMAGE_PICK)
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode == Activity.RESULT_OK && requestCode == REQUEST_IMAGE_PICK) {
-            data?.data?.let { uri ->
-                val bitmap = decodeUriToBitmap(uri)
-                val resizedBitmap = resizeBitmap(bitmap, 800, 800)
-                val compressedFile = compressBitmapToFile(resizedBitmap)
-                updateProfil(file = compressedFile)
-            }
+    private fun uploadSelectedProfileImage(uri: Uri) {
+        try {
+            val bitmap = decodeUriToBitmap(uri)
+            val resizedBitmap = resizeBitmap(bitmap, 800, 800)
+            val compressedFile = compressBitmapToFile(resizedBitmap)
+            updateProfil(file = compressedFile)
+        } catch (e: Exception) {
+            See.log("Read selected profile image error: ${e.message}")
+            See.toast(requireContext(), "Gagal membaca foto yang dipilih.")
         }
     }
 
